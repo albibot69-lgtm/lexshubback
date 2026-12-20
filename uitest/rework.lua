@@ -507,8 +507,8 @@ WindowSearchBarBackground="Dialog",
 TabBackground="Hover",
 TabBackgroundHover="Hover",
 TabBackgroundHoverTransparency=0.97,
-TabBackgroundActive="Hover",
-TabBackgroundActiveTransparency=0.93,
+TabBackgroundActive="Primary",
+TabBackgroundActiveTransparency=0.18,
 TabText="Text",
 TabTextTransparency=0.3,
 TabTextTransparencyActive=0,
@@ -4021,15 +4021,15 @@ Placeholder=Color3.fromHex"#a1a1a1",
 Background=Color3.fromHex"#101010",
 Button=Color3.fromHex"#52525b",
 Icon=Color3.fromHex"#a1a1aa",
-Toggle=Color3.fromHex"#33C759",
-Slider=Color3.fromHex"#0091FF",
-Checkbox=Color3.fromHex"#0091FF",
+Toggle=Color3.fromHex"#22d3ee",
+Slider=Color3.fromHex"#22d3ee",
+Checkbox=Color3.fromHex"#22d3ee",
 
 PanelBackground=Color3.fromHex"#FFFFFF",
 PanelBackgroundTransparency=0.95,
 
 SliderIcon=Color3.fromHex"#908F95",
-Primary=Color3.fromHex"#0091FF",
+Primary=Color3.fromHex"#22d3ee",
 
 
 LabelBackground=Color3.fromHex"#000000",
@@ -4050,9 +4050,9 @@ Placeholder=Color3.fromHex"#555555",
 Background=Color3.fromHex"#FFFFFF",
 Button=Color3.fromHex"#18181b",
 Icon=Color3.fromHex"#52525b",
-Toggle=Color3.fromHex"#33C759",
-Slider=Color3.fromHex"#0091FF",
-Checkbox=Color3.fromHex"#0091FF",
+Toggle=Color3.fromHex"#0891b2",
+Slider=Color3.fromHex"#0891b2",
+Checkbox=Color3.fromHex"#0891b2",
 
 DropdownTabBackground=Color3.fromHex"#bebebe",
 DropdownBackground=Color3.fromHex"#ffffff",
@@ -4639,7 +4639,7 @@ function aa.New(ae,af,ag)
 local ah={
 Title=af.Title or"Tag",
 Icon=af.Icon,
-Color=af.Color or Color3.fromHex"#315dff",
+Color=af.Color or Color3.fromHex"#0891b2",
 Radius=af.Radius or 999,
 Border=af.Border or false,
 
@@ -5292,7 +5292,7 @@ Color=Color3.new(1,1,1),
 Transparency=0,
 },{
 ac("UIGradient",{
-Color=ColorSequence.new(Color3.fromHex"40c9ff",Color3.fromHex"e81cff")
+Color=ColorSequence.new(Color3.fromHex"40c9ff",Color3.fromHex"0891b2")
 })
 }),
 aj,
@@ -5401,7 +5401,7 @@ CornerRadius=aq.CornerRadius or UDim.new(1,0),
 StrokeThickness=aq.StrokeThickness or 2,
 Scale=aq.Scale or 1,
 Color=aq.Color
-or ColorSequence.new(Color3.fromHex"40c9ff",Color3.fromHex"e81cff"),
+or ColorSequence.new(Color3.fromHex"40c9ff",Color3.fromHex"0891b2"),
 }
 
 
@@ -11468,7 +11468,7 @@ end
 
 return al end function a.af()
 -- Performance card: live FPS, ping, memory and a history graph.
--- Usage: Tab:Performance{ Title="Performance", ShowFPS=true, ShowPing=true, ShowMemory=true, ShowGraph=true, UpdateRate=0.5, HistorySeconds=20, Height=190, Color=Color3.fromHex"#c77dff", Flag="perf" }
+-- Usage: Tab:Performance{ Title="Performance", ShowFPS=true, ShowPing=true, ShowMemory=true, ShowGraph=true, UpdateRate=0.5, HistorySeconds=20, Height=190, Color=Color3.fromHex"#22d3ee", Flag="perf" }
 
 local Clone=(cloneref or clonereference or function(x)return x end)
 local RunService=Clone(game:GetService"RunService")
@@ -11548,7 +11548,7 @@ ShowGraph=cfg.ShowGraph~=false,
 UpdateRate=math.max(cfg.UpdateRate or 0.5,0.1),
 HistorySeconds=math.max(cfg.HistorySeconds or 20,5),
 Height=cfg.Height or 190,
-Color=cfg.Color or Color3.fromHex"#c77dff",
+Color=cfg.Color or Color3.fromHex"#22d3ee",
 Paused=false,
 FPS=0,Ping=0,Memory=0,
 }
@@ -11863,6 +11863,486 @@ end
 return P
 end
 
+
+function a.ag()
+-- Dashboard: welcome, optional level, executions, time spent, performance, info.
+-- Usage: Tab:Dashboard{ Badges={{Title="OWNER",Color=Color3.fromHex"#f59e0b"},{Title="V1.3"}}, Level={Name="Rookie",Next="Regular",Level=2,XP=156,MaxXP=300}, Color=Color3.fromHex"#22d3ee" }
+
+local Clone=(cloneref or clonereference or function(x)return x end)
+local Players=Clone(game:GetService"Players")
+local HttpService=Clone(game:GetService"HttpService")
+
+local Creator=a.load'd'
+local New,Tween=Creator.New,Creator.Tween
+local Tag=a.load'y'
+local Perf=a.load'af'
+
+local semi=Enum.FontWeight.SemiBold
+local bold=Enum.FontWeight.Bold
+
+local function Lbl(parent,text,size,transp,weight,h,align)
+return New("TextLabel",{
+Parent=parent,
+Text=text,
+TextSize=size,
+TextTransparency=transp or 0,
+Size=UDim2.new(1,0,0,h or size+4),
+BackgroundTransparency=1,
+TextXAlignment=align or"Left",
+TextTruncate="AtEnd",
+FontFace=Font.new(Creator.Font,weight or Enum.FontWeight.Medium),
+ThemeTag={TextColor3="Text"},
+})
+end
+
+local function Head(parent,icon,text,folder)
+local row=New("Frame",{Parent=parent,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,8)}),
+})
+local ic=Creator.Image(icon,"dash:"..icon,0,folder,"Dashboard",true)
+ic.Size=UDim2.fromOffset(18,18)
+ic.Parent=row
+New("TextLabel",{
+Parent=row,Text=text,TextSize=15,AutomaticSize="XY",BackgroundTransparency=1,
+FontFace=Font.new(Creator.Font,semi),ThemeTag={TextColor3="Text"},
+})
+return row
+end
+
+local D={}
+
+function D.New(_,cfg)
+local win=cfg.Window
+local folder=win.Folder
+local accent=cfg.Color or Color3.fromHex"#22d3ee"
+local plr=Players.LocalPlayer
+local corner=win.ElementConfig.UICorner
+local pad=14
+local alive=true
+local el={__type="Dashboard",Title=cfg.Title or"Dashboard",Desc=cfg.Desc}
+
+local root=New("Frame",{
+Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,Parent=cfg.Parent,
+},{
+New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,8)}),
+})
+el.ElementFrame=root
+
+-- persisted usage (needs Window.Folder + writefile)
+local path=folder and writefile and isfile and("WindUI/"..folder.."/dashboard.json")or nil
+local data={Executions=0,Seconds=0}
+if path then
+if isfile(path)then
+local ok,d=pcall(function()return HttpService:JSONDecode(readfile(path))end)
+if ok and type(d)=="table"then
+data.Executions=tonumber(d.Executions)or 0
+data.Seconds=tonumber(d.Seconds)or 0
+end
+end
+data.Executions=data.Executions+(1)
+end
+local function Save()
+if path then
+pcall(writefile,path,HttpService:JSONEncode(data))
+end
+end
+Save()
+
+local slides={}
+
+local function Card(parent,size)
+local holder=New("Frame",{Parent=parent,Size=size,BackgroundTransparency=1})
+local c=Creator.NewRoundFrame(corner,"Squircle",{
+Parent=holder,
+Size=UDim2.fromScale(1,1),
+ImageTransparency=not win.NewElements and 0.93 or nil,
+ThemeTag={
+ImageColor3=win.NewElements and"ElementBackground"or"Text",
+ImageTransparency=win.NewElements and"ElementBackgroundTransparency"or nil,
+},
+},{
+New("UIPadding",{
+PaddingTop=UDim.new(0,pad),PaddingLeft=UDim.new(0,pad),
+PaddingRight=UDim.new(0,pad),PaddingBottom=UDim.new(0,pad),
+}),
+})
+table.insert(slides,c)
+return c
+end
+
+local function Row(h)
+return New("Frame",{Parent=root,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,8)}),
+})
+end
+
+-- welcome
+do
+local c=Card(root,UDim2.new(1,0,0,112))
+New("UIListLayout",{Parent=c,FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,16)})
+local avatar=New("ImageLabel",{
+Parent=c,Size=UDim2.fromOffset(60,60),BackgroundTransparency=0.9,ScaleType="Crop",
+ThemeTag={BackgroundColor3="Text"},
+},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+task.spawn(function()
+local ok,img=pcall(function()
+return Players:GetUserThumbnailAsync(plr.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150)
+end)
+if ok then avatar.Image=img end
+end)
+local info=New("Frame",{Parent=c,Size=UDim2.new(1,-76,1,0),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,2)}),
+})
+Lbl(info,"WELCOME BACK",11,0.5,semi)
+Lbl(info,plr.DisplayName,21,0,bold,26)
+Lbl(info,"@"..plr.Name,13,0.5)
+local tags=New("Frame",{Parent=info,Size=UDim2.new(1,0,0,26),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,6)}),
+})
+for _,b in ipairs(cfg.Badges or{{Title="V"..(cfg.Version or"1.0")}})do
+Tag:New({Title=b.Title,Color=b.Color or accent,Icon=b.Icon,Window=folder},tags)
+end
+end
+
+-- level (optional)
+local levelFill,levelPct
+local lv=cfg.Level
+if lv then
+local c=Card(root,UDim2.new(1,0,0,104))
+New("UIListLayout",{Parent=c,FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,4)})
+Lbl(c,"LEVEL "..(lv.Level or 1),11,0.5,semi)
+Lbl(c,lv.Name or"Rookie",20,0,bold,24)
+if lv.Next then Lbl(c,"Next: "..lv.Next,13,0.5)end
+levelPct=math.clamp((lv.XP or 0)/math.max(lv.MaxXP or 1,1),0,1)
+local track=Creator.NewRoundFrame(99,"Squircle",{
+Parent=c,Size=UDim2.new(1,0,0,6),ThemeTag={ImageColor3="Text"},ImageTransparency=0.88,
+})
+levelFill=Creator.NewRoundFrame(99,"Squircle",{
+Parent=track,Size=UDim2.new(levelPct,0,1,0),ImageColor3=accent,
+})
+local xp=New("Frame",{Parent=c,Size=UDim2.new(1,0,0,14),BackgroundTransparency=1})
+Lbl(xp,(lv.XP or 0).." XP",12,0.4,semi,14)
+Lbl(xp,(lv.MaxXP or 0).." XP",12,0.4,semi,14,"Right")
+end
+
+-- executions + time spent
+local cells={}
+do
+local row=Row(112)
+
+local ex=Card(row,UDim2.new(0.36,-4,1,0))
+New("UIListLayout",{Parent=ex,FillDirection="Vertical",Padding=UDim.new(0,8)})
+Head(ex,"play","Executions",folder)
+Lbl(ex,tostring(data.Executions),30,0,bold,36)
+
+local tm=Card(row,UDim2.new(0.64,-4,1,0))
+New("UIListLayout",{Parent=tm,FillDirection="Vertical",Padding=UDim.new(0,8)})
+Head(tm,"clock","Time spent",folder)
+local box=Creator.NewRoundFrame(10,"Squircle",{
+Parent=tm,Size=UDim2.new(1,0,0,52),ThemeTag={ImageColor3="Text"},ImageTransparency=0.95,
+})
+for i,n in ipairs{"DAY","HOUR","MIN","SEC"}do
+local last=i==4
+local cell=New("Frame",{
+Parent=box,Size=UDim2.new(0.25,0,1,0),Position=UDim2.new((i-1)/4,0,0,0),BackgroundTransparency=1,
+})
+cells[i]=New("TextLabel",{
+Parent=cell,Text="00",TextSize=20,Position=UDim2.new(0,0,0,6),Size=UDim2.new(1,0,0,24),
+BackgroundTransparency=1,FontFace=Font.new(Creator.Font,bold),
+TextColor3=last and accent or nil,
+ThemeTag=not last and{TextColor3="Text"}or nil,
+})
+New("TextLabel",{
+Parent=cell,Text=n,TextSize=10,TextTransparency=0.5,Position=UDim2.new(0,0,0,31),
+Size=UDim2.new(1,0,0,12),BackgroundTransparency=1,FontFace=Font.new(Creator.Font,semi),
+ThemeTag={TextColor3="Text"},
+})
+if i>1 then
+New("Frame",{
+Parent=cell,Size=UDim2.new(0,1,0,24),Position=UDim2.new(0,0,0.5,-12),
+BackgroundTransparency=0.9,ThemeTag={BackgroundColor3="Text"},
+})
+end
+if last then
+New("Frame",{
+Parent=cell,Size=UDim2.new(0,16,0,2),AnchorPoint=Vector2.new(0.5,1),
+Position=UDim2.new(0.5,0,1,-3),BackgroundColor3=accent,
+})
+end
+end
+end
+
+local function SetTime(s)
+cells[1].Text=string.format("%02d",math.floor(s/86400))
+cells[2].Text=string.format("%02d",math.floor(s%86400/3600))
+cells[3].Text=string.format("%02d",math.floor(s%3600/60))
+cells[4].Text=string.format("%02d",s%60)
+end
+SetTime(data.Seconds)
+
+-- performance
+if cfg.ShowPerformance~=false then
+el.Performance=select(2,Perf:New{
+Window=win,WindUI=cfg.WindUI,Parent=root,Title="Performance",Color=accent,
+})
+end
+
+-- info
+do
+local okE,exe=pcall(function()return(identifyexecutor())end)
+local rows={
+{"Executor",okE and exe or"Unknown"},
+{"Place ID",tostring(game.PlaceId)},
+{"Players",#Players:GetPlayers().."/"..Players.MaxPlayers},
+}
+local c=Card(root,UDim2.new(1,0,0,#rows*26+pad*2))
+New("UIListLayout",{Parent=c,FillDirection="Vertical"})
+for _,r in ipairs(rows)do
+local f=New("Frame",{Parent=c,Size=UDim2.new(1,0,0,26),BackgroundTransparency=1})
+Lbl(f,r[1],14,0.45,nil,26)
+Lbl(f,r[2],14,0,semi,26,"Right")
+end
+end
+
+-- slide-in each time the tab is shown
+local canvas=cfg.Tab and cfg.Tab.UIElements and cfg.Tab.UIElements.ContainerFrameCanvas
+local function Play()
+for i,c in ipairs(slides)do
+c.Position=UDim2.fromOffset(0,16)
+task.delay((i-1)*0.045,function()
+Tween(c,0.4,{Position=UDim2.fromOffset(0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+end)
+end
+if levelFill then
+levelFill.Size=UDim2.new(0,0,1,0)
+task.delay(0.25,function()
+Tween(levelFill,0.7,{Size=UDim2.new(levelPct,0,1,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+end)
+end
+end
+if canvas then
+Creator.AddSignal(canvas:GetPropertyChangedSignal"Visible",function()
+if canvas.Visible then Play()end
+end)
+end
+
+-- clock
+task.spawn(function()
+local n=0
+while alive and root:IsDescendantOf(game)do
+task.wait(1)
+data.Seconds=data.Seconds+(1)
+n=n+(1)
+SetTime(data.Seconds)
+if n%30==0 then Save()end
+end
+Save()
+end)
+
+function el.SetTitle(self,t)el.Title=t end
+function el.SetDesc(self,d)el.Desc=d end
+function el.Destroy(self)
+alive=false
+Save()
+if el.Performance then el.Performance:Destroy()end
+root:Destroy()
+end
+
+return el.__type,el
+end
+
+return D
+end
+
+function a.ah()
+-- Columns: dua sisi kiri/kanan. Usage: local c=Tab:Columns{Gap=8}; c.Left:Button{...}; c.Right:Toggle{...}
+local Creator=a.load'd'
+local New=Creator.New
+local C={}
+
+function C.New(_,cfg)
+local gap=cfg.Gap or 8
+local itemGap=cfg.Tab and cfg.Tab.Gap or(cfg.Window.NewElements and 1 or 6)
+local el={__type="Columns",Elements={}}
+local root=New("Frame",{
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=cfg.Parent,
+},{
+New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,gap),SortOrder="LayoutOrder"}),
+})
+el.ElementFrame=root
+local em=cfg.ElementsModule
+
+local function Side(name,order)
+local f=New("Frame",{
+Name=name,
+LayoutOrder=order,
+Size=UDim2.new(0.5,-gap/2,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=root,
+},{
+New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,itemGap),SortOrder="LayoutOrder"}),
+})
+local side={__type="Column",Elements={},ElementFrame=f}
+local proxy=setmetatable({Elements={}},{__index=cfg.Tab})
+em.Load(side,f,em.Elements,cfg.Window,cfg.WindUI,nil,em,cfg.UIScale,proxy)
+return side
+end
+
+el.Left=Side("Left",1)
+el.Right=Side("Right",2)
+
+function el.Destroy()
+root:Destroy()
+end
+
+return el.__type,el
+end
+
+return C
+end function a.ai()
+-- TabBox: deretan pill tab di atas konten. Usage: local tb=Tab:TabBox{}; local t=tb:Tab{Title="Auto Farm",Icon="play"}; t:Button{...}
+local Creator=a.load'd'
+local New,Tween=Creator.New,Creator.Tween
+local T={}
+
+function T.New(_,cfg)
+local itemGap=cfg.Tab and cfg.Tab.Gap or(cfg.Window.NewElements and 1 or 6)
+local el={__type="TabBox",Elements={},Tabs={},Selected=nil}
+local em=cfg.ElementsModule
+
+local root=New("Frame",{
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=cfg.Parent,
+},{
+New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,8),SortOrder="LayoutOrder"}),
+})
+el.ElementFrame=root
+
+local bar=New("ScrollingFrame",{
+LayoutOrder=1,
+Size=UDim2.new(1,0,0,32),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ScrollBarThickness=0,
+ScrollingDirection="X",
+AutomaticCanvasSize="X",
+CanvasSize=UDim2.new(0,0,0,0),
+Parent=root,
+},{
+New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,6),VerticalAlignment="Center",SortOrder="LayoutOrder"}),
+})
+
+local pages=New("Frame",{
+LayoutOrder=2,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=root,
+})
+
+function el.Select(_,i)
+for j,t in ipairs(el.Tabs)do
+local on=j==i
+t.Page.Visible=on
+Tween(t.Fill,0.2,{ImageTransparency=on and 0.12 or 1}):Play()
+Tween(t.Label,0.2,{TextTransparency=on and 0 or 0.4}):Play()
+end
+el.Selected=i
+end
+
+function el.Tab(_,tcfg)
+tcfg=tcfg or{}
+local idx=#el.Tabs+1
+
+local page=New("Frame",{
+Name="Page"..idx,
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Visible=false,
+Parent=pages,
+},{
+New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,itemGap),SortOrder="LayoutOrder"}),
+})
+
+local base=Creator.NewRoundFrame(99,"Squircle",{
+Size=UDim2.fromScale(1,1),
+ImageTransparency=0.93,
+ThemeTag={ImageColor3="Text"},
+})
+local fill=Creator.NewRoundFrame(99,"Squircle",{
+Size=UDim2.fromScale(1,1),
+ImageTransparency=1,
+ThemeTag={ImageColor3="Primary"},
+})
+local label=New("TextLabel",{
+Text=tcfg.Title or("Tab "..idx),
+TextSize=14,
+TextTransparency=0.4,
+AutomaticSize="XY",
+BackgroundTransparency=1,
+FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),
+LayoutOrder=2,
+ThemeTag={TextColor3="Text"},
+})
+local content=New("Frame",{
+Size=UDim2.new(0,0,1,0),
+AutomaticSize="X",
+BackgroundTransparency=1,
+},{
+New("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)}),
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,6),SortOrder="LayoutOrder"}),
+label,
+})
+if tcfg.Icon then
+local ic=Creator.Image(tcfg.Icon,tcfg.Icon,0,cfg.Window.Folder,"TabBox",true)
+ic.Size=UDim2.fromOffset(15,15)
+ic.LayoutOrder=1
+ic.Parent=content
+end
+local btn=New("TextButton",{
+Text="",
+AutoButtonColor=false,
+LayoutOrder=idx,
+Size=UDim2.new(0,0,0,30),
+AutomaticSize="X",
+BackgroundTransparency=1,
+Parent=bar,
+},{base,fill,content})
+
+local tab={__type="TabBoxTab",Elements={},ElementFrame=page,Index=idx,Page=page,Fill=fill,Label=label}
+function tab.Select()
+el:Select(idx)
+end
+local proxy=setmetatable({Elements={}},{__index=cfg.Tab})
+em.Load(tab,page,em.Elements,cfg.Window,cfg.WindUI,nil,em,cfg.UIScale,proxy)
+
+el.Tabs[idx]=tab
+Creator.AddSignal(btn.MouseButton1Click,function()
+el:Select(idx)
+end)
+if idx==1 or tcfg.Selected then
+el:Select(idx)
+end
+return tab
+end
+
+function el.Destroy()
+root:Destroy()
+end
+
+return el.__type,el
+end
+
+return T
+end
+
 function a._()
 
 return{
@@ -11886,6 +12366,9 @@ HStack=a.load'X',
 VStack=a.load'Y',
 Viewport=a.load'Z',
 Performance=a.load'af',
+Dashboard=a.load'ag',
+Columns=a.load'ah',
+TabBox=a.load'ai',
 
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
@@ -12335,6 +12818,19 @@ TextXAlignment="Left",
 BackgroundTransparency=1,
 AutomaticSize="X",
 }),
+al("TextLabel",{
+Text=ar.Desc or"",
+Visible=ar.Desc~=nil and ar.Desc~="",
+ThemeTag={TextColor3="Text"},
+TextSize=13,
+TextTransparency=0.55,
+Size=UDim2.new(0,0,1,0),
+FontFace=Font.new(ak.Font,Enum.FontWeight.Medium),
+LayoutOrder=3,
+TextXAlignment="Left",
+BackgroundTransparency=1,
+AutomaticSize="X",
+}),
 al("UIPadding",{
 PaddingTop=UDim.new(0,20),
 PaddingLeft=UDim.new(0,20),
@@ -12711,9 +13207,9 @@ Visible=false
 ai("ImageLabel",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
-Image=af.Icon"chevron-down"[1],
-ImageRectSize=af.Icon"chevron-down"[2].ImageRectSize,
-ImageRectOffset=af.Icon"chevron-down"[2].ImageRectPosition,
+Image=af.Icon"chevrons-up-down"[1],
+ImageRectSize=af.Icon"chevrons-up-down"[2].ImageRectSize,
+ImageRectOffset=af.Icon"chevrons-up-down"[2].ImageRectPosition,
 ThemeTag={
 ImageColor3="Icon",
 },
@@ -12853,6 +13349,9 @@ Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
 Performance="activity",
+Dashboard="layout-dashboard",
+Columns="columns-2",
+TabBox="layout-list",
 }end function a.ad()
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -13437,7 +13936,7 @@ BackgroundImageTransparency=av.BackgroundImageTransparency or 0,
 ShadowTransparency=av.ShadowTransparency or 0.6,
 User=av.User or{},
 Footer=av.Footer or{},
-Topbar=av.Topbar or{Height=52,ButtonsType="Default"},
+Topbar=av.Topbar or{Height=52,ButtonsType="Mac"},
 
 Size=av.Size,
 
@@ -13486,6 +13985,7 @@ OnDestroyCallback=nil,
 IsPC=false,
 
 Gap=5,
+UISettingsPad=(av.UISettings~=false)and 44 or 0,
 
 TopBarButtons={},
 AllElements={},
@@ -13506,7 +14006,7 @@ UIPadding=(aw.NewElements and 10 or 13),
 UICorner=aw.ElementsRadius or(aw.NewElements and 23 or 16),
 }
 
-local ax=aw.Size or UDim2.new(0,580,0,460)
+local ax=aw.Size or UDim2.new(0,660,0,500)
 aw.Size=UDim2.new(
 ax.X.Scale,
 math.clamp(ax.X.Offset,aw.MinSize.X,aw.MaxSize.X),
@@ -13515,7 +14015,7 @@ math.clamp(ax.Y.Offset,aw.MinSize.Y,aw.MaxSize.Y)
 )
 
 if aw.Topbar=={}then
-aw.Topbar={Height=52,ButtonsType="Default"}
+aw.Topbar={Height=52,ButtonsType="Mac"}
 end
 
 if not ai:IsStudio()and aw.Folder and writefile then
@@ -13648,7 +14148,7 @@ Size=UDim2.new(
 0,
 aw.SideBarWidth,
 1,
-aw.User.Enabled and-aw.Topbar.Height-42-(aw.UIPadding*2)or-aw.Topbar.Height
+(aw.User.Enabled and-aw.Topbar.Height-42-(aw.UIPadding*2)or-aw.Topbar.Height)-aw.UISettingsPad
 ),
 Position=UDim2.new(0,0,0,aw.Topbar.Height),
 BackgroundTransparency=1,
@@ -13748,7 +14248,7 @@ aw.UIElements.SideBarContainer.AbsoluteSize.X-(aw.UIPadding/2),
 0,
 42+aw.UIPadding
 ),
-Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2)),
+Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2)-aw.UISettingsPad),
 AnchorPoint=Vector2.new(0,1),
 BackgroundTransparency=1,
 Visible=aw.User.Enabled or false,
@@ -13851,7 +14351,7 @@ aw.User.Enabled=true
 ap(
 aw.UIElements.SideBarContainer,
 0.25,
-{Size=UDim2.new(0,aw.SideBarWidth,1,-aw.Topbar.Height-42-(aw.UIPadding*2))},
+{Size=UDim2.new(0,aw.SideBarWidth,1,-aw.Topbar.Height-42-(aw.UIPadding*2)-aw.UISettingsPad)},
 Enum.EasingStyle.Quint,
 Enum.EasingDirection.Out
 ):Play()
@@ -13862,7 +14362,7 @@ aw.User.Enabled=false
 ap(
 aw.UIElements.SideBarContainer,
 0.25,
-{Size=UDim2.new(0,aw.SideBarWidth,1,-aw.Topbar.Height)},
+{Size=UDim2.new(0,aw.SideBarWidth,1,-aw.Topbar.Height-aw.UISettingsPad)},
 Enum.EasingStyle.Quint,
 Enum.EasingDirection.Out
 ):Play()
@@ -15614,6 +16114,280 @@ end
 
 
 
+do
+local ok,err=pcall(function()
+local Cr=a.load'd'
+local Nw,Tw=Cr.New,Cr.Tween
+local ui=av.WindUI
+local main=aw.UIElements.Main.Main
+local top=main.Topbar
+local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
+local function Font_(w)return Font.new(Cr.Font,w)end
+local function Try(n,f)
+local s,e=pcall(f)
+if not s then warn("[ WindUI ] "..n.." failed: "..tostring(e))end
+end
+
+-- ===== Bell (notification history) =====
+Try("bell",function()
+if av.Bell~=false then
+ui.NotifyHistory=ui.NotifyHistory or{}
+ui.NotifyListeners=ui.NotifyListeners or{}
+
+local bell=Nw("TextButton",{
+Name="Bell",Text="",AutoButtonColor=false,
+Size=UDim2.fromOffset(28,28),
+AnchorPoint=Vector2.new(1,0.5),
+Position=UDim2.new(1,-4,0.5,0),
+BackgroundTransparency=1,
+ZIndex=50,
+Parent=top,
+})
+local hover=Cr.NewRoundFrame(999,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageTransparency=1,ThemeTag={ImageColor3="Text"},Parent=bell,
+})
+local icon=Cr.Image("bell","bell",0,aw.Folder,"WindowBell",true)
+icon.Size=UDim2.fromOffset(16,16)
+icon.AnchorPoint=Vector2.new(0.5,0.5)
+icon.Position=UDim2.fromScale(0.5,0.5)
+icon.Parent=bell
+
+local function Place()
+local off=4
+if aw.Topbar.ButtonsType=="Default"then
+off=off+top.Right.AbsoluteSize.X/(ui.UIScale or 1)+8
+end
+bell.Position=UDim2.new(1,-off,0.5,0)
+end
+Place()
+Cr.AddSignal(top.Right:GetPropertyChangedSignal"AbsoluteSize",Place)
+
+local badge=Nw("Frame",{
+Size=UDim2.fromOffset(14,14),AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),
+BackgroundColor3=Color3.fromHex"#ef4444",Visible=false,ZIndex=2,Parent=bell,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+local badgeText=Nw("TextLabel",{
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text="0",TextSize=9,
+TextColor3=Color3.new(1,1,1),FontFace=Font_(Enum.FontWeight.Bold),Parent=badge,
+})
+
+local catcher=Nw("TextButton",{
+Name="BellCatcher",Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,Visible=false,ZIndex=9990,Parent=main,
+})
+
+local list=Nw("ScrollingFrame",{
+Name="List",Position=UDim2.new(0,0,0,32),Size=UDim2.new(1,0,1,-32),
+BackgroundTransparency=1,BorderSizePixel=0,ScrollBarThickness=2,
+AutomaticCanvasSize="Y",CanvasSize=UDim2.new(0,0,0,0),
+},{
+Nw("UIListLayout",{Padding=UDim.new(0,6),SortOrder="LayoutOrder"}),
+})
+local empty=Nw("TextLabel",{
+Position=UDim2.new(0,0,0,44),Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,
+Text="No notifications",TextSize=13,TextTransparency=0.5,
+FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+local clear=Nw("TextButton",{
+Text="Clear",TextSize=12,TextTransparency=0.4,BackgroundTransparency=1,
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Size=UDim2.new(0,46,1,0),
+FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+local header=Nw("Frame",{Size=UDim2.new(1,0,0,24),BackgroundTransparency=1},{
+Nw("TextLabel",{
+Size=UDim2.new(1,-50,1,0),BackgroundTransparency=1,Text="Notifications",TextSize=15,
+TextXAlignment="Left",FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+}),
+clear,
+})
+local panel=Cr.NewRoundFrame(14,"Squircle",{
+Name="BellPanel",
+Size=UDim2.fromOffset(290,270),
+AnchorPoint=Vector2.new(1,0),
+Position=UDim2.new(1,-10,0,aw.Topbar.Height-6),
+Visible=false,ZIndex=9991,Parent=main,
+ThemeTag={ImageColor3="WindowSearchBarBackground"},
+},{
+Cr.NewRoundFrame(14,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.85,ThemeTag={ImageColor3="Text"},
+}),
+Nw("Frame",{Name="Content",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},{
+Nw("UIPadding",{
+PaddingTop=UDim.new(0,12),PaddingLeft=UDim.new(0,12),
+PaddingRight=UDim.new(0,12),PaddingBottom=UDim.new(0,12),
+}),
+header,list,empty,
+}),
+})
+
+local open,unread,counter=false,0,0
+local entries={}
+local function Badge()
+badge.Visible=unread>0
+badgeText.Text=unread>9 and"9+"or tostring(unread)
+end
+local function SetOpen(v)
+open=v
+catcher.Visible=v
+panel.Visible=v
+if v then
+unread=0
+Badge()
+panel.Position=UDim2.new(1,-10,0,aw.Topbar.Height+4)
+Tw(panel,0.22,{Position=UDim2.new(1,-10,0,aw.Topbar.Height-6)},Q,O):Play()
+end
+end
+local function Add(rec)
+if not bell:IsDescendantOf(game)then error"gone"end
+counter=counter+1
+local e=Nw("Frame",{
+LayoutOrder=-counter,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,Parent=list,
+},{
+Cr.NewRoundFrame(10,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.94,ThemeTag={ImageColor3="Text"},
+}),
+Nw("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
+Nw("UIPadding",{
+PaddingTop=UDim.new(0,8),PaddingLeft=UDim.new(0,10),
+PaddingRight=UDim.new(0,10),PaddingBottom=UDim.new(0,8),
+}),
+Nw("UIListLayout",{Padding=UDim.new(0,2),SortOrder="LayoutOrder"}),
+Nw("TextLabel",{
+LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,
+Text=tostring(rec.Title or""),TextSize=13,TextWrapped=true,TextXAlignment="Left",
+TextYAlignment="Top",FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+}),
+Nw("TextLabel",{
+LayoutOrder=2,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,
+Text=tostring(rec.Content or""),TextSize=12,TextTransparency=0.4,TextWrapped=true,
+TextXAlignment="Left",TextYAlignment="Top",FontFace=Font_(Enum.FontWeight.Medium),
+ThemeTag={TextColor3="Text"},
+}),
+}),
+})
+table.insert(entries,e)
+empty.Visible=false
+if not open then
+unread=unread+1
+Badge()
+end
+end
+
+for i=#ui.NotifyHistory,1,-1 do Add(ui.NotifyHistory[i])end
+unread=0
+Badge()
+table.insert(ui.NotifyListeners,Add)
+
+Cr.AddSignal(bell.MouseButton1Click,function()SetOpen(not open)end)
+Cr.AddSignal(catcher.MouseButton1Click,function()SetOpen(false)end)
+Cr.AddSignal(clear.MouseButton1Click,function()
+for _,e in ipairs(entries)do e:Destroy()end
+entries={}
+empty.Visible=true
+end)
+Cr.AddSignal(bell.MouseEnter,function()Tw(hover,0.15,{ImageTransparency=0.92}):Play()end)
+Cr.AddSignal(bell.MouseLeave,function()Tw(hover,0.15,{ImageTransparency=1}):Play()end)
+end
+end)
+
+-- ===== UI Settings pill + tab =====
+Try("ui settings",function()
+if av.UISettings~=false then
+local TM=aw.TabModule
+local st
+local function Build()
+if st then return st end
+st=TM.New({
+Title="UI Settings",Icon="settings",ShowTabTitle=true,Desc="Theme, scale and window",
+},ui.UIScale)
+local names={}
+for k in next,ui.Themes do table.insert(names,k)end
+table.sort(names)
+st:Dropdown{
+Title="Theme",Desc="Warna UI",Values=names,
+Value=(ui.Theme and ui.Theme.Name)or"Dark",
+Callback=function(v)ui:SetTheme(v)end,
+}
+st:Toggle{
+Title="Transparent window",Value=aw.Transparent==true,
+Callback=function(v)aw:ToggleTransparency(v)end,
+}
+st:Slider{
+Title="UI scale",Step=0.05,Value={Min=0.5,Max=1.5,Default=ui.UIScale or 1},
+Callback=function(v)aw:SetUIScale(v)end,
+}
+st:Button{Title="Center window",Callback=function()aw:SetToTheCenter()end}
+st:Button{Title="Destroy UI",Color=Color3.fromHex"#ef4444",Callback=function()aw:Destroy()end}
+return st
+end
+
+local base=Cr.NewRoundFrame(12,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.95,ThemeTag={ImageColor3="Text"},
+})
+local fill=Cr.NewRoundFrame(12,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageTransparency=1,ThemeTag={ImageColor3="Primary"},
+})
+local gear=Cr.Image("settings","settings",0,aw.Folder,"WindowSettings",true)
+gear.Size=UDim2.fromOffset(16,16)
+gear.LayoutOrder=1
+local label=Nw("TextLabel",{
+LayoutOrder=2,Text="UI Settings",TextSize=14,TextTransparency=0.25,AutomaticSize="XY",
+BackgroundTransparency=1,FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+})
+local pill=Nw("TextButton",{
+Name="UISettings",Text="",AutoButtonColor=false,
+Size=UDim2.new(0,aw.SideBarWidth-aw.UIPadding,0,34),
+Position=UDim2.new(0,aw.UIPadding/2,1,-aw.UIPadding/2),
+AnchorPoint=Vector2.new(0,1),
+BackgroundTransparency=1,
+Parent=main,
+},{
+base,fill,
+Nw("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},{
+Nw("UIPadding",{PaddingLeft=UDim.new(0,12)}),
+Nw("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,8),SortOrder="LayoutOrder"}),
+gear,label,
+}),
+})
+local function Active(on)
+Tw(fill,0.2,{ImageTransparency=on and 0.15 or 1}):Play()
+Tw(label,0.2,{TextTransparency=on and 0 or 0.25}):Play()
+end
+Cr.AddSignal(pill.MouseButton1Click,function()
+Build()
+TM:SelectTab(st.Index)
+Active(true)
+end)
+Cr.AddSignal(pill.MouseEnter,function()Tw(base,0.15,{ImageTransparency=0.9}):Play()end)
+Cr.AddSignal(pill.MouseLeave,function()Tw(base,0.15,{ImageTransparency=0.95}):Play()end)
+local prev=TM.OnChangeFunc
+TM.OnChangeFunc=function(i)
+if prev then pcall(prev,i)end
+Active(st~=nil and i==st.Index)
+end
+end
+end)
+
+-- ===== Auto Dashboard tab =====
+Try("dashboard",function()
+if av.Dashboard~=false then
+local dc=type(av.Dashboard)=="table"and av.Dashboard or{}
+local dt=aw:Tab{
+Title=dc.Title or"Dashboard",
+Icon=dc.Icon or"layout-dashboard",
+ShowTabTitle=true,
+Desc=dc.Desc or"Overview, performance and usage",
+}
+local copy={}
+for k,v in next,dc do copy[k]=v end
+dt:Dashboard(copy)
+dt:Select()
+end
+end)
+end)
+if not ok then warn("[ WindUI ] window extras failed: "..tostring(err))end
+end
+
 return aw
 end end end
 
@@ -15793,6 +16567,14 @@ function aa.Notify(az,aA)
 aA.Holder=ay.Frame
 aA.Window=aa.Window
 
+do
+local rec={Title=aA.Title,Content=aA.Content or aA.Desc,Icon=aA.Icon}
+aa.NotifyHistory=aa.NotifyHistory or{}
+table.insert(aa.NotifyHistory,1,rec)
+if #aa.NotifyHistory>40 then table.remove(aa.NotifyHistory)end
+local L=aa.NotifyListeners
+if L then for i=#L,1,-1 do if not pcall(L[i],rec)then table.remove(L,i)end end end
+end
 return aa.NotificationModule.New(aA)
 end
 
