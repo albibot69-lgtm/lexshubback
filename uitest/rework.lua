@@ -2537,12 +2537,12 @@ BackgroundTransparency=1,
 },{
 ab.NewRoundFrame(am,"Squircle",{
 ThemeTag={
-ImageColor3=ah~="White"and"Button"or nil,
+ImageColor3=(ah~="White"and ah~="Danger")and"Button"or nil,
 },
-ImageColor3=ah=="White"and Color3.new(1,1,1)or nil,
+ImageColor3=ah=="White"and Color3.new(1,1,1)or ah=="Danger"and Color3.fromHex"#ef4444"or nil,
 Size=UDim2.new(1,0,1,0),
 Name="Squircle",
-ImageTransparency=ah=="Primary"and 0 or ah=="White"and 0 or 0.9,
+ImageTransparency=(ah=="Primary"or ah=="White"or ah=="Danger")and 0 or 0.9,
 }),
 
 ab.NewRoundFrame(am,"Squircle",{
@@ -11794,10 +11794,71 @@ Refresh()
 
 Creator.AddSignal(graph:GetPropertyChangedSignal"AbsoluteSize",Render)
 
+-- hover tooltip
+if cfg.ShowTooltip~=false then
+local tipText=Label{Text="",TextSize=12,RichText=true,AutomaticSize="XY",TextXAlignment="Left"}
+local tip=Creator.NewRoundFrame(8,"Squircle",{
+Size=UDim2.fromOffset(0,0),AutomaticSize="XY",Visible=false,ZIndex=30,Parent=card,
+ThemeTag={ImageColor3="WindowSearchBarBackground"},
+},{
+Creator.NewRoundFrame(8,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.85,ThemeTag={ImageColor3="Text"},
+}),
+New("Frame",{Size=UDim2.fromOffset(0,0),AutomaticSize="XY",BackgroundTransparency=1},{
+New("UIPadding",{
+PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6),
+PaddingLeft=UDim.new(0,9),PaddingRight=UDim.new(0,9),
+}),
+tipText,
+}),
+})
+local line=New("Frame",{
+Size=UDim2.new(0,1,1,0),BackgroundColor3=accent,BackgroundTransparency=0.5,
+Visible=false,Parent=graph,
+})
+local function HideTip()
+tip.Visible=false
+line.Visible=false
+end
+local function Hover(x,y)
+local n=#cols
+if n<2 then return end
+local scale=cfg.WindUI.UIScale
+local W=graph.AbsoluteSize.X
+if W<=0 then return end
+local rel=math.clamp((x-graph.AbsolutePosition.X)/W,0,1)
+local i=math.floor(rel*(n-1)+0.5)+1
+local hi=i-(n-#fpsHist)
+if hi<1 or not fpsHist[hi]then
+HideTip()
+return
+end
+line.Position=UDim2.fromOffset((i-1)/(n-1)*W/scale,0)
+line.Visible=true
+local ago=(n-i)*el.UpdateRate
+local out={string.format('<font transparency="0.5">%s</font>',ago>0.01 and string.format("%.1fs ago",ago)or"Now")}
+if el.ShowFPS then
+table.insert(out,string.format('<font color="#%s">●</font>  FPS  <b>%d</b>',accent:ToHex(),math.floor(fpsHist[hi]+0.5)))
+end
+if el.ShowPing then
+local p=pingHist[hi]or 0
+local c=p<100 and GREEN or p<200 and YELLOW or RED
+table.insert(out,string.format('<font color="#%s">●</font>  Ping  <b>%d ms</b>',c:ToHex(),math.floor(p+0.5)))
+end
+tipText.Text=table.concat(out,"\n")
+tip.Visible=true
+local flip=rel>0.55
+tip.AnchorPoint=Vector2.new(flip and 1 or 0,1)
+tip.Position=UDim2.fromOffset((x-card.AbsolutePosition.X)/scale-14+(flip and-12 or 12),(y-card.AbsolutePosition.Y)/scale-14-8)
+end
+Creator.AddSignal(graph.MouseMoved,Hover)
+Creator.AddSignal(graph.MouseLeave,HideTip)
+end
+
 -- sampling
 local frames=0
 local conn=Creator.AddSignal(RunService.RenderStepped,function()
-frames+=1
+frames=frames+1
 end)
 
 task.spawn(function()
@@ -15224,6 +15285,12 @@ task.wait(0.06)
 aw.Closed=false
 
 aw.UIElements.Main.Size=UDim2.new(aw.Size.X.Scale,aw.Size.X.Offset,0,100)
+do
+local rp=aw._rest or aw.UIElements.Main.Position
+aw._rest=nil
+aw.UIElements.Main.Position=rp+UDim2.fromOffset(0,18)
+ap(aw.UIElements.Main,0.55,{Position=rp},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+end
 
 ap(aw.UIElements.Main,0.8,{
 
@@ -15328,6 +15395,8 @@ end
 aw.CanDropdown=false
 aw.Closed=true
 
+if not aw._rest then aw._rest=aw.UIElements.Main.Position end
+ap(aw.UIElements.Main,0.4,{Position=aw._rest+UDim2.fromOffset(0,14)},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
 ap(aw.UIElements.Main,0.9,{
 
 Size=UDim2.new(aw.Size.X.Scale,aw.Size.X.Offset,0,0),
@@ -15390,6 +15459,7 @@ end
 
 aw.UIElements.Main.Visible=false
 
+if aw._rest then aw.UIElements.Main.Position=aw._rest end
 if aw.OpenButtonMain and not aw.Destroyed and not aw.IsPC and aw.IsOpenButtonEnabled then
 aw.OpenButtonMain:Visible(true)
 end
@@ -15856,8 +15926,9 @@ J=true
 
 aw:Dialog{
 
-Title="Close Window",
-Content="Do you want to close this window? You will not be able to open it again.",
+Title="Are you sure?",
+Icon="triangle-alert",
+Content="This will close and destroy the window. You will not be able to open it again.",
 Buttons={
 {
 Title="Cancel",
@@ -15868,13 +15939,13 @@ end,
 Variant="Secondary",
 },
 {
-Title="Close Window",
+Title="Yes, close",
 
 Callback=function()
 J=false
 aw:Destroy()
 end,
-Variant="Primary",
+Variant="Danger",
 },
 },
 }
@@ -16366,6 +16437,71 @@ if prev then pcall(prev,i)end
 Active(st~=nil and i==st.Index)
 end
 end
+end)
+
+-- ===== Floating open/close button =====
+Try("toggle button",function()
+local tb=av.ToggleButton
+if tb==false then return end
+if not aw.IsPC and tb==nil then return end
+local t=type(tb)=="table"and tb or{}
+local UIS=game:GetService"UserInputService"
+local size=t.Size or 46
+local fill=Cr.NewRoundFrame(999,"Squircle",{
+Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Primary"},
+})
+local ic=Cr.Image(t.Icon or aw.Icon or"power","toggle",0,aw.Folder,"WindowToggle",false)
+ic.Size=UDim2.fromOffset(22,22)
+ic.AnchorPoint=Vector2.new(0.5,0.5)
+ic.Position=UDim2.fromScale(0.5,0.5)
+local btn=Nw("TextButton",{
+Name="WindowToggle",Text="",AutoButtonColor=false,
+Size=UDim2.fromOffset(size,size),
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=t.Position or UDim2.new(0,34,0.5,0),
+BackgroundTransparency=1,ZIndex=500,
+Parent=aw.UIElements.Main.Parent,
+},{
+fill,
+Cr.NewRoundFrame(999,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.7,ImageColor3=Color3.new(1,1,1),
+}),
+ic,
+})
+local dragging,moved,startMouse,startPos=false,false,nil,nil
+local function IsPress(i)
+return i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch
+end
+Cr.AddSignal(btn.InputBegan,function(i)
+if IsPress(i)then
+dragging,moved=true,false
+startMouse=i.Position
+startPos=btn.Position
+end
+end)
+Cr.AddSignal(UIS.InputChanged,function(i)
+if dragging and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
+local d=i.Position-startMouse
+if d.Magnitude>6 then moved=true end
+if moved then
+btn.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y)
+end
+end
+end)
+Cr.AddSignal(UIS.InputEnded,function(i)
+if dragging and IsPress(i)then
+dragging=false
+if not moved then
+Tw(btn,0.08,{Size=UDim2.fromOffset(size*0.88,size*0.88)}):Play()
+task.delay(0.08,function()
+Tw(btn,0.25,{Size=UDim2.fromOffset(size,size)},Q,O):Play()
+end)
+aw:Toggle()
+end
+end
+end)
+Cr.AddSignal(btn.MouseEnter,function()Tw(btn,0.15,{Size=UDim2.fromOffset(size*1.08,size*1.08)}):Play()end)
+Cr.AddSignal(btn.MouseLeave,function()Tw(btn,0.15,{Size=UDim2.fromOffset(size,size)}):Play()end)
 end)
 
 -- ===== Auto Dashboard tab =====
