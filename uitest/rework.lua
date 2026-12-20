@@ -1,4 +1,4 @@
---[[1
+--[[
      _      ___         ____  ______
     | | /| / (_)__  ___/ / / / /  _/
     | |/ |/ / / _ \/ _  / /_/ // /  
@@ -1390,7 +1390,7 @@ Colors={
 }.IconFrame
 L.Parent=J
 elseif string.find(x,"http")and not string.find(x,"roblox.com")then
-local L="WindUI/"..B.."/assets/."..C.."-"..z..".png"
+local L="GaleUI/"..B.."/assets/."..C.."-"..z..".png"
 local M,N=pcall(function()
 task.spawn(function()
 local M=r.Request
@@ -4021,15 +4021,15 @@ Placeholder=Color3.fromHex"#a1a1a1",
 Background=Color3.fromHex"#101010",
 Button=Color3.fromHex"#52525b",
 Icon=Color3.fromHex"#a1a1aa",
-Toggle=Color3.fromHex"#22d3ee",
-Slider=Color3.fromHex"#22d3ee",
-Checkbox=Color3.fromHex"#22d3ee",
+Toggle=Color3.fromHex"#0aa3c2",
+Slider=Color3.fromHex"#0aa3c2",
+Checkbox=Color3.fromHex"#0aa3c2",
 
 PanelBackground=Color3.fromHex"#FFFFFF",
 PanelBackgroundTransparency=0.95,
 
 SliderIcon=Color3.fromHex"#908F95",
-Primary=Color3.fromHex"#22d3ee",
+Primary=Color3.fromHex"#0aa3c2",
 
 
 LabelBackground=Color3.fromHex"#000000",
@@ -4918,7 +4918,7 @@ end
 
 ad=ag
 ae.Folder=ad.Folder
-ae.Path="WindUI/"..tostring(ae.Folder).."/config/"
+ae.Path="GaleUI/"..tostring(ae.Folder).."/config/"
 
 if not isfolder(ae.Path)then
 makefolder(ae.Path)
@@ -11467,8 +11467,6 @@ return ao.__type,ao
 end
 
 return al end function a.af()
--- Performance card: live FPS, ping, memory and a history graph.
--- Usage: Tab:Performance{ Title="Performance", ShowFPS=true, ShowPing=true, ShowMemory=true, ShowGraph=true, UpdateRate=0.5, HistorySeconds=20, Height=190, Color=Color3.fromHex"#22d3ee", Flag="perf" }
 
 local Clone=(cloneref or clonereference or function(x)return x end)
 local RunService=Clone(game:GetService"RunService")
@@ -11548,7 +11546,7 @@ ShowGraph=cfg.ShowGraph~=false,
 UpdateRate=math.max(cfg.UpdateRate or 0.5,0.1),
 HistorySeconds=math.max(cfg.HistorySeconds or 20,5),
 Height=cfg.Height or 190,
-Color=cfg.Color or Color3.fromHex"#22d3ee",
+Color=cfg.Color or Color3.fromHex"#0aa3c2",
 Paused=false,
 FPS=0,Ping=0,Memory=0,
 }
@@ -11558,7 +11556,6 @@ local folder=cfg.Window.Folder
 local bold=Font.new(Creator.Font,Enum.FontWeight.SemiBold)
 local alive=true
 
--- header
 local _,iconImg=Icon(cfg.Icon or"activity",16,accent,folder)
 local iconHolder=iconImg and iconImg.Parent
 local iconBox=Creator.NewRoundFrame(9,"Squircle",{
@@ -11575,7 +11572,6 @@ iconBox,
 titleLabel,
 })
 
--- fps block
 local bigNum=Label{Text="0",TextSize=30,FontFace=Font.new(Creator.Font,Enum.FontWeight.Bold),AutomaticSize="XY"}
 local fpsBlock=New("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
 New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,2)}),
@@ -11583,7 +11579,6 @@ Label{Text="Current FPS",TextSize=13,TextTransparency=0.35,AutomaticSize="XY"},
 bigNum,
 })
 
--- pills
 local function Pill(iconName,tag)
 local value=Label{
 Text="0",TextSize=14,FontFace=bold,
@@ -11633,7 +11628,6 @@ header.LayoutOrder=1
 fpsBlock.LayoutOrder=2
 pills.LayoutOrder=3
 
--- graph
 local graph=New("Frame",{
 Position=UDim2.new(0,LEFT_W+GAP,0,0),
 Size=UDim2.new(1,-(LEFT_W+GAP),1,-22),
@@ -11667,7 +11661,6 @@ left,graph,axis,
 })
 el.ElementFrame=card
 
--- history + graph objects
 local fpsHist,pingHist={},{}
 local cols,fpsSegs,pingSegs={},{},{}
 
@@ -11794,7 +11787,6 @@ Refresh()
 
 Creator.AddSignal(graph:GetPropertyChangedSignal"AbsoluteSize",Render)
 
--- hover tooltip
 if cfg.ShowTooltip~=false then
 local tipText=Label{Text="",TextSize=12,RichText=true,AutomaticSize="XY",TextXAlignment="Left"}
 local tip=Creator.NewRoundFrame(8,"Squircle",{
@@ -11820,7 +11812,7 @@ local function HideTip()
 tip.Visible=false
 line.Visible=false
 end
-local function Hover(x,y)
+local function Hover(x)
 local n=#cols
 if n<2 then return end
 local scale=cfg.WindUI.UIScale
@@ -11848,14 +11840,25 @@ end
 tipText.Text=table.concat(out,"\n")
 tip.Visible=true
 local flip=rel>0.55
-tip.AnchorPoint=Vector2.new(flip and 1 or 0,1)
-tip.Position=UDim2.fromOffset((x-card.AbsolutePosition.X)/scale-14+(flip and-12 or 12),(y-card.AbsolutePosition.Y)/scale-14-8)
+tip.AnchorPoint=Vector2.new(flip and 1 or 0,0)
+tip.Position=UDim2.fromOffset((x-card.AbsolutePosition.X)/scale-14+(flip and-12 or 12),(graph.AbsolutePosition.Y-card.AbsolutePosition.Y)/scale-14+6)
 end
-Creator.AddSignal(graph.MouseMoved,Hover)
-Creator.AddSignal(graph.MouseLeave,HideTip)
+local hit=New("TextButton",{
+Text="",AutoButtonColor=false,BackgroundTransparency=1,
+Size=UDim2.fromScale(1,1),ZIndex=10,Parent=graph,
+})
+local function Track(i)
+local t=i.UserInputType
+if t==Enum.UserInputType.MouseMovement or t==Enum.UserInputType.Touch then Hover(i.Position.X)end
+end
+Creator.AddSignal(hit.InputChanged,Track)
+Creator.AddSignal(hit.InputBegan,Track)
+Creator.AddSignal(hit.MouseLeave,HideTip)
+Creator.AddSignal(hit.InputEnded,function(i)
+if i.UserInputType==Enum.UserInputType.Touch then HideTip()end
+end)
 end
 
--- sampling
 local frames=0
 local conn=Creator.AddSignal(RunService.RenderStepped,function()
 frames=frames+1
@@ -11883,7 +11886,6 @@ last=now
 end
 end)
 
--- api
 function el.Set(self,opts)
 if typeof(opts)~="table"then return el end
 for _,k in ipairs{"ShowFPS","ShowPing","ShowMemory","ShowGraph"}do
@@ -11926,12 +11928,12 @@ end
 
 
 function a.ag()
--- Dashboard: welcome, optional level, executions, time spent, performance, info.
--- Usage: Tab:Dashboard{ Badges={{Title="OWNER",Color=Color3.fromHex"#f59e0b"},{Title="V1.3"}}, Level={Name="Rookie",Next="Regular",Level=2,XP=156,MaxXP=300}, Color=Color3.fromHex"#22d3ee" }
-
 local Clone=(cloneref or clonereference or function(x)return x end)
 local Players=Clone(game:GetService"Players")
 local HttpService=Clone(game:GetService"HttpService")
+local TeleportService=Clone(game:GetService"TeleportService")
+local MarketplaceService=Clone(game:GetService"MarketplaceService")
+local Stats=Clone(game:GetService"Stats")
 
 local Creator=a.load'd'
 local New,Tween=Creator.New,Creator.Tween
@@ -11940,6 +11942,7 @@ local Perf=a.load'af'
 
 local semi=Enum.FontWeight.SemiBold
 local bold=Enum.FontWeight.Bold
+local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
 
 local function Lbl(parent,text,size,transp,weight,h,align)
 return New("TextLabel",{
@@ -11951,36 +11954,40 @@ Size=UDim2.new(1,0,0,h or size+4),
 BackgroundTransparency=1,
 TextXAlignment=align or"Left",
 TextTruncate="AtEnd",
+RichText=true,
 FontFace=Font.new(Creator.Font,weight or Enum.FontWeight.Medium),
 ThemeTag={TextColor3="Text"},
 })
 end
 
-local function Head(parent,icon,text,folder)
-local row=New("Frame",{Parent=parent,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1},{
-New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,8)}),
-})
-local ic=Creator.Image(icon,"dash:"..icon,0,folder,"Dashboard",true)
-ic.Size=UDim2.fromOffset(18,18)
-ic.Parent=row
-New("TextLabel",{
-Parent=row,Text=text,TextSize=15,AutomaticSize="XY",BackgroundTransparency=1,
-FontFace=Font.new(Creator.Font,semi),ThemeTag={TextColor3="Text"},
-})
-return row
+local function Fmt(s)
+s=math.floor(s)
+if s>=3600 then return string.format("%dh %02dm",math.floor(s/3600),math.floor(s%3600/60))end
+if s>=60 then return string.format("%dm %02ds",math.floor(s/60),s%60)end
+return s.."s"
 end
 
 local D={}
 
 function D.New(_,cfg)
 local win=cfg.Window
+local ui=cfg.WindUI
 local folder=win.Folder
-local accent=cfg.Color or Color3.fromHex"#22d3ee"
+local accent=cfg.Color or Color3.fromHex"#0aa3c2"
 local plr=Players.LocalPlayer
 local corner=win.ElementConfig.UICorner
 local pad=14
 local alive=true
 local el={__type="Dashboard",Title=cfg.Title or"Dashboard",Desc=cfg.Desc}
+
+ui.CensorListeners=ui.CensorListeners or{}
+local function Censor(s)
+if ui.CensorText then return ui:CensorText(s)end
+return tostring(s)
+end
+local function Notify(t,m)
+pcall(function()ui:Notify{Title=t,Content=m,Duration=3}end)
+end
 
 local root=New("Frame",{
 Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,Parent=cfg.Parent,
@@ -11989,8 +11996,7 @@ New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,8)}),
 })
 el.ElementFrame=root
 
--- persisted usage (needs Window.Folder + writefile)
-local path=folder and writefile and isfile and("WindUI/"..folder.."/dashboard.json")or nil
+local path=folder and writefile and isfile and("GaleUI/"..folder.."/dashboard.json")or nil
 local data={Executions=0,Seconds=0}
 if path then
 if isfile(path)then
@@ -12000,7 +12006,7 @@ data.Executions=tonumber(d.Executions)or 0
 data.Seconds=tonumber(d.Seconds)or 0
 end
 end
-data.Executions=data.Executions+(1)
+data.Executions=data.Executions+1
 end
 local function Save()
 if path then
@@ -12011,7 +12017,7 @@ Save()
 
 local slides={}
 
-local function Card(parent,size)
+local function Card(parent,size,plain)
 local holder=New("Frame",{Parent=parent,Size=size,BackgroundTransparency=1})
 local c=Creator.NewRoundFrame(corner,"Squircle",{
 Parent=holder,
@@ -12028,44 +12034,298 @@ PaddingRight=UDim.new(0,pad),PaddingBottom=UDim.new(0,pad),
 }),
 })
 table.insert(slides,c)
-return c
+return c,holder
 end
 
-local function Row(h)
-return New("Frame",{Parent=root,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1},{
-New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,8)}),
+local function ActionRow(parent,actions,h)
+local n=#actions
+local tiles=New("Frame",{Parent=parent,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,8),SortOrder="LayoutOrder"}),
 })
+for i,act in ipairs(actions)do
+local bg=Creator.NewRoundFrame(12,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.94,ThemeTag={ImageColor3="Text"},
+})
+local ring=Creator.NewRoundFrame(12,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=1,ImageColor3=accent,
+})
+local ic=Creator.Image(act[2],"dash:"..act[2],0,folder,"Dashboard",true)
+ic.Size=UDim2.fromOffset(18,18)
+ic.LayoutOrder=1
+local lab=New("TextLabel",{
+LayoutOrder=2,Text=act[1],TextSize=13,AutomaticSize="XY",BackgroundTransparency=1,
+TextTransparency=0.2,FontFace=Font.new(Creator.Font,semi),ThemeTag={TextColor3="Text"},
+})
+local btn=New("TextButton",{
+Parent=tiles,LayoutOrder=i,Text="",AutoButtonColor=false,
+Size=UDim2.new(1/n,-(8*(n-1)/n),1,0),BackgroundTransparency=1,
+},{
+bg,ring,
+New("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},{
+New("UIListLayout",{
+FillDirection="Vertical",HorizontalAlignment="Center",VerticalAlignment="Center",
+Padding=UDim.new(0,6),SortOrder="LayoutOrder",
+}),
+ic,lab,
+}),
+})
+Creator.AddSignal(btn.MouseEnter,function()
+Tween(bg,0.15,{ImageTransparency=0.88}):Play()
+Tween(ring,0.15,{ImageTransparency=0.35}):Play()
+end)
+Creator.AddSignal(btn.MouseLeave,function()
+Tween(bg,0.15,{ImageTransparency=0.94}):Play()
+Tween(ring,0.15,{ImageTransparency=1}):Play()
+end)
+Creator.AddSignal(btn.MouseButton1Click,act[3])
+end
+return tiles
 end
 
--- welcome
+local sessionL,fpsStat,pingStat,playersStat
+
 do
-local c=Card(root,UDim2.new(1,0,0,112))
-New("UIListLayout",{Parent=c,FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,16)})
+local c,holder=Card(root,UDim2.new(1,0,0,124))
+local glow=New("Frame",{
+Parent=c,Size=UDim2.new(1,pad*2,1,pad*2),Position=UDim2.fromOffset(-pad,-pad),
+BackgroundColor3=accent,BackgroundTransparency=0.82,BorderSizePixel=0,
+},{
+New("UICorner",{CornerRadius=UDim.new(0,corner)}),
+New("UIGradient",{
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.55,0.9),NumberSequenceKeypoint.new(1,1),
+},
+}),
+})
 local avatar=New("ImageLabel",{
-Parent=c,Size=UDim2.fromOffset(60,60),BackgroundTransparency=0.9,ScaleType="Crop",
-ThemeTag={BackgroundColor3="Text"},
-},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+Parent=c,Size=UDim2.fromOffset(68,68),Position=UDim2.new(0,0,0.5,0),AnchorPoint=Vector2.new(0,0.5),
+BackgroundTransparency=0.9,ScaleType="Crop",ThemeTag={BackgroundColor3="Text"},
+},{
+New("UICorner",{CornerRadius=UDim.new(1,0)}),
+New("UIStroke",{Color=accent,Thickness=2,Transparency=0.15}),
+})
 task.spawn(function()
 local ok,img=pcall(function()
 return Players:GetUserThumbnailAsync(plr.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size150x150)
 end)
 if ok then avatar.Image=img end
 end)
-local info=New("Frame",{Parent=c,Size=UDim2.new(1,-76,1,0),BackgroundTransparency=1},{
-New("UIListLayout",{FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,2)}),
+local info=New("Frame",{
+Parent=c,Position=UDim2.fromOffset(84,0),Size=UDim2.new(1,-190,1,0),BackgroundTransparency=1,
+},{
+New("UIListLayout",{FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,3)}),
 })
-Lbl(info,"WELCOME BACK",11,0.5,semi)
-Lbl(info,plr.DisplayName,21,0,bold,26)
-Lbl(info,"@"..plr.Name,13,0.5)
+local h=tonumber(os.date("%H"))or 12
+local greet=h<11 and"GOOD MORNING"or h<15 and"GOOD AFTERNOON"or h<19 and"GOOD EVENING"or"GOOD NIGHT"
+Lbl(info,greet,11,0.5,semi)
+local nameL=Lbl(info,"",22,0,bold,28)
+local userL=Lbl(info,"",13,0.5)
+local function Names()
+nameL.Text=Censor(plr.DisplayName)
+userL.Text="@"..Censor(plr.Name)
+avatar.ImageTransparency=ui.CensorName and 1 or 0
+end
+Names()
+table.insert(ui.CensorListeners,Names)
 local tags=New("Frame",{Parent=info,Size=UDim2.new(1,0,0,26),BackgroundTransparency=1},{
 New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,6)}),
 })
 for _,b in ipairs(cfg.Badges or{{Title="V"..(cfg.Version or"1.0")}})do
 Tag:New({Title=b.Title,Color=b.Color or accent,Icon=b.Icon,Window=folder},tags)
 end
+local right=New("Frame",{
+Parent=c,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,0,0.5,0),Size=UDim2.fromOffset(96,60),
+BackgroundTransparency=1,
+},{
+New("UIListLayout",{FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,2)}),
+})
+Lbl(right,"SESSION",10,0.5,semi,12,"Right")
+sessionL=Lbl(right,"0s",20,0,bold,26,"Right")
+sessionL.TextColor3=accent
+sessionL.ThemeTag=nil
 end
 
--- level (optional)
+do
+local row=New("Frame",{Parent=root,Size=UDim2.new(1,0,0,86),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,8)}),
+})
+local function Stat(icon,label,color)
+local c=Card(row,UDim2.new(0.25,-6,1,0))
+New("UIListLayout",{Parent=c,FillDirection="Vertical",Padding=UDim.new(0,2)})
+local top=New("Frame",{Parent=c,Size=UDim2.new(1,0,0,18),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,6)}),
+})
+local ic=Creator.Image(icon,"stat:"..icon,0,folder,"Dashboard",true)
+ic.Size=UDim2.fromOffset(15,15)
+ic.Parent=top
+Lbl(top,label,11,0.5,semi,14).Size=UDim2.new(1,-21,0,14)
+local v=Lbl(c,"-",22,0,bold,28)
+local track=New("Frame",{
+Parent=c,Size=UDim2.new(1,0,0,3),BackgroundTransparency=0.88,BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,
+},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+local bar=New("Frame",{
+Parent=track,Size=UDim2.new(0,0,1,0),BackgroundColor3=color,BorderSizePixel=0,
+},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+return{v=v,bar=bar}
+end
+fpsStat=Stat("gauge","FPS",accent)
+pingStat=Stat("wifi","PING",Color3.fromHex"#facc15")
+playersStat=Stat("users","PLAYERS",Color3.fromHex"#a78bfa")
+local ex=Stat("play","EXECUTIONS",Color3.fromHex"#34d399")
+ex.v.Text=tostring(data.Executions)
+ex.bar.Size=UDim2.new(1,0,1,0)
+end
+
+if cfg.Discord then
+local dc=cfg.Discord
+local code=tostring(dc.Invite or""):match("([%w%-_]+)/?$")or""
+local c=Card(root,UDim2.new(1,0,0,196))
+New("UIListLayout",{Parent=c,FillDirection="Vertical",Padding=UDim.new(0,10)})
+local banner=Creator.NewRoundFrame(12,"Squircle",{
+Parent=c,Size=UDim2.new(1,0,0,72),ImageColor3=Color3.fromHex"#5865F2",ImageTransparency=0.55,
+},{
+New("UIGradient",{
+Rotation=20,
+Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(1,0.6)},
+}),
+dc.Banner and New("ImageLabel",{
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Image=dc.Banner,ScaleType="Crop",ImageTransparency=0.35,
+},{New("UICorner",{CornerRadius=UDim.new(0,12)})})or nil,
+New("UIPadding",{PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,14)}),
+})
+local dName=Lbl(banner,tostring(dc.Name or"Discord"),16,0,bold,20)
+dName.Position=UDim2.new(0,0,0,16)
+local stat=Lbl(banner,"●  - online   ·   - members",12,0.2,nil,16)
+stat.Position=UDim2.new(0,0,0,40)
+task.spawn(function()
+if code==""or not game.HttpGet then return end
+local ok,res=pcall(function()
+return HttpService:JSONDecode(game:HttpGet("https://discord.com/api/v9/invites/"..code.."?with_counts=true"))
+end)
+if ok and type(res)=="table"then
+if not dc.Name and res.guild then dName.Text=res.guild.name end
+stat.Text=string.format('<font color="#3ba55d">●</font>  %s online   ·   %s members',
+tostring(res.approximate_presence_count or"-"),tostring(res.approximate_member_count or"-"))
+end
+end)
+ActionRow(c,{
+{"Join Server","log-in",function()
+local req=(syn and syn.request)or http_request or request or(http and http.request)
+local opened=false
+if req and code~=""then
+opened=pcall(function()
+req({
+Url="http://127.0.0.1:6463/rpc?v=1",Method="POST",
+Headers={["Content-Type"]="application/json",Origin="https://discord.com"},
+Body=HttpService:JSONEncode({cmd="INVITE_BROWSER",nonce=HttpService:GenerateGUID(false),args={code=code}}),
+})
+end)
+end
+if opened then
+Notify("Opened in Discord","Accept the invite in your Discord app")
+else
+if setclipboard then pcall(setclipboard,"https://discord.gg/"..code)end
+Notify("Link copied","https://discord.gg/"..code)
+end
+end},
+{"Copy Link","link",function()
+if setclipboard then pcall(setclipboard,"https://discord.gg/"..code)end
+Notify("Copied","Discord invite")
+end},
+},44)
+Lbl(c,"discord.gg/"..code,12,0.5,nil,16)
+end
+
+if cfg.ShowGame~=false then
+local c=Card(root,UDim2.new(1,0,0,184))
+New("UIListLayout",{Parent=c,FillDirection="Vertical",Padding=UDim.new(0,10)})
+local top=New("Frame",{Parent=c,Size=UDim2.new(1,0,0,52),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,12)}),
+})
+New("ImageLabel",{
+Parent=top,Size=UDim2.fromOffset(52,52),BackgroundTransparency=0.9,ScaleType="Crop",
+Image="rbxthumb://type=GameIcon&id="..game.GameId.."&w=150&h=150",
+ThemeTag={BackgroundColor3="Text"},
+},{New("UICorner",{CornerRadius=UDim.new(0,12)})})
+local txt=New("Frame",{Parent=top,Size=UDim2.new(1,-64,1,0),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Vertical",VerticalAlignment="Center",Padding=UDim.new(0,2)}),
+})
+local gName=Lbl(txt,game.Name,16,0,semi,20)
+local gMeta=Lbl(txt,"",13,0.5)
+local creator=""
+local function Meta()
+gMeta.Text=string.format("%s%d/%d players",creator~=""and("by "..creator.."  ·  ")or"",#Players:GetPlayers(),Players.MaxPlayers)
+end
+Meta()
+task.spawn(function()
+local ok,info=pcall(function()return MarketplaceService:GetProductInfo(game.PlaceId)end)
+if ok and info then
+if info.Name then gName.Text=info.Name end
+if info.Creator and info.Creator.Name then creator=info.Creator.Name end
+Meta()
+end
+end)
+local busy=false
+local function Servers(order)
+if not game.HttpGet then return nil end
+local ok,res=pcall(function()
+return HttpService:JSONDecode(game:HttpGet(string.format(
+"https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=%s&limit=100",game.PlaceId,order)))
+end)
+if ok and type(res)=="table"then return res.data end
+return nil
+end
+local function Join(id)
+local ok=pcall(function()TeleportService:TeleportToPlaceInstance(game.PlaceId,id,plr)end)
+if not ok then Notify("Teleport failed","Could not join the server")end
+end
+local function Pick(order,random)
+if busy then return end
+busy=true
+task.spawn(function()
+local list=Servers(order)
+if not list then
+Notify("Server list","Could not fetch servers")
+else
+local ok={}
+for _,s in ipairs(list)do
+if s.id~=game.JobId and s.playing and s.maxPlayers and s.playing<s.maxPlayers then table.insert(ok,s)end
+end
+if #ok==0 then
+Notify("Server list","No other server found")
+else
+Join((random and ok[math.random(1,#ok)]or ok[1]).id)
+end
+end
+task.wait(2)
+busy=false
+end)
+end
+ActionRow(c,{
+{"Rejoin","refresh-cw",function()Join(game.JobId)end},
+{"Hop","shuffle",function()Pick("Desc",true)end},
+{"Lowest","users",function()Pick("Asc",false)end},
+{"Job ID","copy",function()
+if setclipboard then
+pcall(setclipboard,game.JobId)
+Notify("Job ID copied",game.JobId)
+else
+Notify("Job ID",game.JobId)
+end
+end},
+},62)
+local jid=game.JobId
+local short=jid~=""and(jid:sub(1,8).."…"..jid:sub(-4))or"-"
+Lbl(c,"Job "..short.."  ·  Place "..game.PlaceId,12,0.5,nil,16)
+end
+
+if cfg.ShowPerformance~=false then
+el.Performance=select(2,Perf:New{
+Window=win,WindUI=ui,Parent=root,Title="Performance",Color=accent,
+ShowTooltip=cfg.ShowTooltip,
+})
+end
+
 local levelFill,levelPct
 local lv=cfg.Level
 if lv then
@@ -12086,98 +12346,36 @@ Lbl(xp,(lv.XP or 0).." XP",12,0.4,semi,14)
 Lbl(xp,(lv.MaxXP or 0).." XP",12,0.4,semi,14,"Right")
 end
 
--- executions + time spent
-local cells={}
-do
-local row=Row(112)
-
-local ex=Card(row,UDim2.new(0.36,-4,1,0))
-New("UIListLayout",{Parent=ex,FillDirection="Vertical",Padding=UDim.new(0,8)})
-Head(ex,"play","Executions",folder)
-Lbl(ex,tostring(data.Executions),30,0,bold,36)
-
-local tm=Card(row,UDim2.new(0.64,-4,1,0))
-New("UIListLayout",{Parent=tm,FillDirection="Vertical",Padding=UDim.new(0,8)})
-Head(tm,"clock","Time spent",folder)
-local box=Creator.NewRoundFrame(10,"Squircle",{
-Parent=tm,Size=UDim2.new(1,0,0,52),ThemeTag={ImageColor3="Text"},ImageTransparency=0.95,
-})
-for i,n in ipairs{"DAY","HOUR","MIN","SEC"}do
-local last=i==4
-local cell=New("Frame",{
-Parent=box,Size=UDim2.new(0.25,0,1,0),Position=UDim2.new((i-1)/4,0,0,0),BackgroundTransparency=1,
-})
-cells[i]=New("TextLabel",{
-Parent=cell,Text="00",TextSize=20,Position=UDim2.new(0,0,0,6),Size=UDim2.new(1,0,0,24),
-BackgroundTransparency=1,FontFace=Font.new(Creator.Font,bold),
-TextColor3=last and accent or nil,
-ThemeTag=not last and{TextColor3="Text"}or nil,
-})
-New("TextLabel",{
-Parent=cell,Text=n,TextSize=10,TextTransparency=0.5,Position=UDim2.new(0,0,0,31),
-Size=UDim2.new(1,0,0,12),BackgroundTransparency=1,FontFace=Font.new(Creator.Font,semi),
-ThemeTag={TextColor3="Text"},
-})
-if i>1 then
-New("Frame",{
-Parent=cell,Size=UDim2.new(0,1,0,24),Position=UDim2.new(0,0,0.5,-12),
-BackgroundTransparency=0.9,ThemeTag={BackgroundColor3="Text"},
-})
-end
-if last then
-New("Frame",{
-Parent=cell,Size=UDim2.new(0,16,0,2),AnchorPoint=Vector2.new(0.5,1),
-Position=UDim2.new(0.5,0,1,-3),BackgroundColor3=accent,
-})
-end
-end
-end
-
-local function SetTime(s)
-cells[1].Text=string.format("%02d",math.floor(s/86400))
-cells[2].Text=string.format("%02d",math.floor(s%86400/3600))
-cells[3].Text=string.format("%02d",math.floor(s%3600/60))
-cells[4].Text=string.format("%02d",s%60)
-end
-SetTime(data.Seconds)
-
--- performance
-if cfg.ShowPerformance~=false then
-el.Performance=select(2,Perf:New{
-Window=win,WindUI=cfg.WindUI,Parent=root,Title="Performance",Color=accent,
-})
-end
-
--- info
+local totalL
 do
 local okE,exe=pcall(function()return(identifyexecutor())end)
 local rows={
-{"Executor",okE and exe or"Unknown"},
+{"Executor",tostring(okE and exe or"Unknown")},
 {"Place ID",tostring(game.PlaceId)},
-{"Players",#Players:GetPlayers().."/"..Players.MaxPlayers},
+{"Total time",Fmt(data.Seconds)},
 }
 local c=Card(root,UDim2.new(1,0,0,#rows*26+pad*2))
 New("UIListLayout",{Parent=c,FillDirection="Vertical"})
-for _,r in ipairs(rows)do
+for i,r in ipairs(rows)do
 local f=New("Frame",{Parent=c,Size=UDim2.new(1,0,0,26),BackgroundTransparency=1})
 Lbl(f,r[1],14,0.45,nil,26)
-Lbl(f,r[2],14,0,semi,26,"Right")
+local v=Lbl(f,r[2],14,0,semi,26,"Right")
+if i==3 then totalL=v end
 end
 end
 
--- slide-in each time the tab is shown
 local canvas=cfg.Tab and cfg.Tab.UIElements and cfg.Tab.UIElements.ContainerFrameCanvas
 local function Play()
 for i,c in ipairs(slides)do
 c.Position=UDim2.fromOffset(0,16)
 task.delay((i-1)*0.045,function()
-Tween(c,0.4,{Position=UDim2.fromOffset(0,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+Tween(c,0.4,{Position=UDim2.fromOffset(0,0)},Q,O):Play()
 end)
 end
 if levelFill then
 levelFill.Size=UDim2.new(0,0,1,0)
 task.delay(0.25,function()
-Tween(levelFill,0.7,{Size=UDim2.new(levelPct,0,1,0)},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+Tween(levelFill,0.7,{Size=UDim2.new(levelPct,0,1,0)},Q,O):Play()
 end)
 end
 end
@@ -12187,14 +12385,35 @@ if canvas.Visible then Play()end
 end)
 end
 
--- clock
+local started=os.clock()
+local function Live()
+local fps,ping=0,0
+if el.Performance then
+fps,ping=el.Performance.FPS,el.Performance.Ping
+else
+local ok,v=pcall(function()return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()end)
+ping=ok and v or 0
+fps=1/math.max(game:GetService"RunService".RenderStepped:Wait(),0.001)
+end
+fps=fps or 0
+ping=ping or 0
+fpsStat.v.Text=tostring(math.floor(fps+0.5))
+pingStat.v.Text=math.floor(ping+0.5).."ms"
+playersStat.v.Text=#Players:GetPlayers().."/"..Players.MaxPlayers
+Tween(fpsStat.bar,0.4,{Size=UDim2.new(math.clamp(fps/144,0,1),0,1,0)}):Play()
+Tween(pingStat.bar,0.4,{Size=UDim2.new(math.clamp(ping/300,0,1),0,1,0)}):Play()
+Tween(playersStat.bar,0.4,{Size=UDim2.new(math.clamp(#Players:GetPlayers()/math.max(Players.MaxPlayers,1),0,1),0,1,0)}):Play()
+end
+
 task.spawn(function()
 local n=0
 while alive and root:IsDescendantOf(game)do
 task.wait(1)
-data.Seconds=data.Seconds+(1)
-n=n+(1)
-SetTime(data.Seconds)
+data.Seconds=data.Seconds+1
+n=n+1
+sessionL.Text=Fmt(os.clock()-started)
+if totalL then totalL.Text=Fmt(data.Seconds)end
+if canvas and canvas.Visible then Live()end
 if n%30==0 then Save()end
 end
 Save()
@@ -12216,7 +12435,6 @@ return D
 end
 
 function a.ah()
--- Columns: dua sisi kiri/kanan. Usage: local c=Tab:Columns{Gap=8}; c.Left:Button{...}; c.Right:Toggle{...}
 local Creator=a.load'd'
 local New=Creator.New
 local C={}
@@ -12265,7 +12483,6 @@ end
 
 return C
 end function a.ai()
--- TabBox: deretan pill tab di atas konten. Usage: local tb=Tab:TabBox{}; local t=tb:Tab{Title="Auto Farm",Icon="play"}; t:Button{...}
 local Creator=a.load'd'
 local New,Tween=Creator.New,Creator.Tween
 local T={}
@@ -12404,6 +12621,220 @@ end
 return T
 end
 
+function a.aj()
+local Creator=a.load'd'
+local New,Tween=Creator.New,Creator.Tween
+local UIS=game:GetService"UserInputService"
+local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
+local C={}
+
+function C.New(_,cfg)
+local win=cfg.Window
+local ui=cfg.WindUI
+local em=cfg.ElementsModule
+local corner=win.ElementConfig.UICorner
+local itemGap=cfg.Tab and cfg.Tab.Gap or(win.NewElements and 1 or 6)
+local function Scale()return ui.UIScale or 1 end
+
+local el={
+__type="Container",
+Elements={},
+Title=cfg.Title or"Container",
+Collapsed=false,
+Detached=false,
+}
+
+local slot=New("Frame",{
+Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,Parent=cfg.Parent,
+})
+el.ElementFrame=slot
+
+local ph=Creator.NewRoundFrame(corner,"SquircleOutline",{
+Size=UDim2.new(1,0,0,44),ImageTransparency=0.88,ThemeTag={ImageColor3="Text"},Visible=false,Parent=slot,
+},{
+New("TextLabel",{
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=el.Title.."  ·  detached",TextSize=13,
+TextTransparency=0.55,FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+}),
+})
+
+local icon
+if cfg.Icon then
+icon=Creator.Image(cfg.Icon,cfg.Icon,0,win.Folder,"Container",true)
+icon.Size=UDim2.fromOffset(16,16)
+icon.LayoutOrder=1
+end
+local title=New("TextLabel",{
+LayoutOrder=2,Text=el.Title,TextSize=14,BackgroundTransparency=1,TextXAlignment="Left",
+TextTruncate="AtEnd",Size=UDim2.new(1,-(cfg.Icon and 24 or 0),1,0),
+FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+})
+local function Img(o)
+if o:IsA"ImageLabel"then return o end
+return o:FindFirstChildWhichIsA"ImageLabel"or o
+end
+local function IconBtn(name,anchorX)
+local ic=Creator.Image(name,"container:"..name,0,win.Folder,"Container",true)
+ic.Size=UDim2.fromOffset(16,16)
+ic.AnchorPoint=Vector2.new(0.5,0.5)
+ic.Position=UDim2.fromScale(0.5,0.5)
+local b=New("TextButton",{
+Text="",AutoButtonColor=false,Size=UDim2.fromOffset(26,26),BackgroundTransparency=1,
+AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,anchorX,0.5,0),
+},{ic})
+return b,ic
+end
+local popBtn,popIcon=IconBtn("picture-in-picture-2",-28)
+local chevBtn,chevIcon=IconBtn("chevron-down",0)
+popBtn.Visible=cfg.Detachable~=false
+Img(popIcon).ImageTransparency=0.4
+
+local left=New("Frame",{Size=UDim2.new(1,-62,1,0),BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,8),SortOrder="LayoutOrder"}),
+icon,title,
+})
+local header=New("TextButton",{
+Name="Header",LayoutOrder=1,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,44),BackgroundTransparency=1,
+},{
+New("UIPadding",{PaddingLeft=UDim.new(0,14),PaddingRight=UDim.new(0,10)}),
+left,popBtn,chevBtn,
+})
+
+local divider=New("Frame",{
+LayoutOrder=2,Size=UDim2.new(1,0,0,1),BackgroundTransparency=0.92,BorderSizePixel=0,
+ThemeTag={BackgroundColor3="Text"},
+})
+local inner=New("Frame",{
+Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,
+},{
+New("UIPadding",{
+PaddingTop=UDim.new(0,10),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),PaddingBottom=UDim.new(0,10),
+}),
+New("UIListLayout",{FillDirection="Vertical",Padding=UDim.new(0,itemGap),SortOrder="LayoutOrder"}),
+})
+local body=New("Frame",{
+LayoutOrder=3,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1,ClipsDescendants=true,
+},{inner})
+
+local card=Creator.NewRoundFrame(corner,"Squircle",{
+Name="ContainerCard",
+Size=UDim2.new(1,0,0,0),AutomaticSize="Y",Parent=slot,
+ImageTransparency=0.95,ThemeTag={ImageColor3="Text"},
+},{
+Creator.NewRoundFrame(corner,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.9,ThemeTag={ImageColor3="Text"},
+}),
+New("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder"}),
+header,divider,body,
+}),
+})
+
+local proxy=setmetatable({Elements={}},{__index=cfg.Tab})
+em.Load(el,inner,em.Elements,win,ui,nil,em,cfg.UIScale,proxy)
+
+function el.Fold(_,v)
+if v==nil then v=not el.Collapsed end
+if v==el.Collapsed then return end
+el.Collapsed=v
+Tween(chevIcon,0.25,{Rotation=v and-90 or 0},Q,O):Play()
+divider.Visible=not v
+if v then
+body.AutomaticSize=Enum.AutomaticSize.None
+body.Size=UDim2.new(1,0,0,body.AbsoluteSize.Y/Scale())
+local t=Tween(body,0.25,{Size=UDim2.new(1,0,0,0)},Q,O)
+t:Play()
+t.Completed:Connect(function()
+if el.Collapsed then body.Visible=false end
+end)
+else
+body.Visible=true
+local h=inner.AbsoluteSize.Y/Scale()
+local t=Tween(body,0.25,{Size=UDim2.new(1,0,0,h)},Q,O)
+t:Play()
+t.Completed:Connect(function()
+if not el.Collapsed then
+body.AutomaticSize=Enum.AutomaticSize.Y
+body.Size=UDim2.new(1,0,0,0)
+end
+end)
+end
+end
+
+local scaleObj
+function el.Detach(_,v)
+if v==nil then v=not el.Detached end
+if v==el.Detached then return end
+el.Detached=v
+local gui=win.UIElements.Main.Parent
+if v then
+local abs=card.AbsolutePosition-gui.AbsolutePosition
+local w=math.max(card.AbsoluteSize.X/Scale(),240)
+ph.Visible=true
+card.AutomaticSize=Enum.AutomaticSize.Y
+card.Size=UDim2.fromOffset(w,0)
+card.Position=UDim2.fromOffset(abs.X,abs.Y)
+card.ZIndex=450
+scaleObj=New("UIScale",{Scale=Scale(),Parent=card})
+card.Parent=gui
+Creator.SetThemeTag(card,{ImageColor3="WindowSearchBarBackground"})
+card.ImageTransparency=0.02
+Tween(Img(popIcon),0.2,{ImageTransparency=0}):Play()
+else
+ph.Visible=false
+if scaleObj then scaleObj:Destroy()scaleObj=nil end
+card.ZIndex=1
+card.Position=UDim2.fromOffset(0,0)
+card.Size=UDim2.new(1,0,0,0)
+card.Parent=slot
+Creator.SetThemeTag(card,{ImageColor3="Text"})
+card.ImageTransparency=0.95
+Tween(Img(popIcon),0.2,{ImageTransparency=0.4}):Play()
+end
+end
+
+local dragging,start,origin=false,nil,nil
+Creator.AddSignal(header.InputBegan,function(i)
+if el.Detached and(i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch)then
+dragging=true
+start=i.Position
+origin=card.Position
+end
+end)
+Creator.AddSignal(UIS.InputChanged,function(i)
+if dragging and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
+local d=i.Position-start
+card.Position=UDim2.fromOffset(origin.X.Offset+d.X,origin.Y.Offset+d.Y)
+end
+end)
+Creator.AddSignal(UIS.InputEnded,function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+dragging=false
+end
+end)
+
+Creator.AddSignal(chevBtn.MouseButton1Click,function()el:Fold()end)
+Creator.AddSignal(popBtn.MouseButton1Click,function()el:Detach()end)
+
+function el.SetTitle(_,t)
+el.Title=t
+title.Text=t
+end
+function el.Destroy()
+card:Destroy()
+slot:Destroy()
+end
+
+if cfg.Collapsed then
+task.defer(function()el:Fold(true)end)
+end
+
+return el.__type,el
+end
+
+return C
+end
+
 function a._()
 
 return{
@@ -12430,6 +12861,7 @@ Performance=a.load'af',
 Dashboard=a.load'ag',
 Columns=a.load'ah',
 TabBox=a.load'ai',
+Container=a.load'aj',
 
 },
 Load=function(aa,af,ai,ak,al,am,an,ao,ap)
@@ -12467,7 +12899,7 @@ if ay then
 ak.PendingConfigData[at.Flag]=nil
 else
 warn(
-"[ WindUI ] Failed to apply pending config for '"
+"[ GaleUI ] Failed to apply pending config for '"
 ..at.Flag
 .."': "
 ..tostring(az)
@@ -13413,6 +13845,7 @@ Performance="activity",
 Dashboard="layout-dashboard",
 Columns="columns-2",
 TabBox="layout-list",
+Container="box",
 }end function a.ad()
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -13986,7 +14419,7 @@ return function(av)
 local aw={
 Title=av.Title or"UI Library",
 Author=av.Author,
-Icon=av.Icon,
+Icon=av.Icon or"rbxassetid://103875081318049",
 IconSize=av.IconSize or 22,
 IconThemed=av.IconThemed,
 IconRadius=av.IconRadius or 0,
@@ -14080,11 +14513,11 @@ aw.Topbar={Height=52,ButtonsType="Mac"}
 end
 
 if not ai:IsStudio()and aw.Folder and writefile then
-if not isfolder("WindUI/"..aw.Folder)then
-makefolder("WindUI/"..aw.Folder)
+if not isfolder("GaleUI/"..aw.Folder)then
+makefolder("GaleUI/"..aw.Folder)
 end
-if not isfolder("WindUI/"..aw.Folder.."/assets")then
-makefolder("WindUI/"..aw.Folder.."/assets")
+if not isfolder("GaleUI/"..aw.Folder.."/assets")then
+makefolder("GaleUI/"..aw.Folder.."/assets")
 end
 if not isfolder(aw.Folder)then
 makefolder(aw.Folder)
@@ -15036,6 +15469,7 @@ aw.Dragging=z
 end
 end
 )
+aw.DragObj=z
 
 if not h and aw.Background and typeof(aw.Background)=="table"then
 local A=ao"UIGradient"
@@ -16123,6 +16557,11 @@ local R=false
 local S=aq("Search","search",aw.UIElements.SideBarContainer,true)
 S.Size=UDim2.new(1,-aw.UIPadding/2,0,39)
 S.Position=UDim2.new(0,aw.UIPadding/2,0,0)
+pcall(function()
+local ring=an.NewRoundFrame(10,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageTransparency=1,ImageColor3=Color3.fromHex"#0aa3c2",Parent=S})
+an.AddSignal(S.MouseEnter,function()ap(ring,0.15,{ImageTransparency=0.4}):Play()end)
+an.AddSignal(S.MouseLeave,function()ap(ring,0.2,{ImageTransparency=1}):Play()end)
+end)
 
 an.AddSignal(S.MouseButton1Click,function()
 if R then
@@ -16194,12 +16633,44 @@ local main=aw.UIElements.Main.Main
 local top=main.Topbar
 local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
 local function Font_(w)return Font.new(Cr.Font,w)end
+pcall(function()
+local TM0=aw.TabModule
+local oNew=TM0.New
+TM0.New=function(...)
+local r=table.pack(oNew(...))
+pcall(function()
+local c=r[1].UIElements.ContainerFrameCanvas
+Cr.AddSignal(c:GetPropertyChangedSignal"Visible",function()
+if c.Visible then
+c.Position=UDim2.new(0,0,0,10)
+Tw(c,0.3,{Position=UDim2.new(0,0,0,0)},Q,O):Play()
+end
+end)
+end)
+return table.unpack(r,1,r.n)
+end
+end)
 local function Try(n,f)
 local s,e=pcall(f)
-if not s then warn("[ WindUI ] "..n.." failed: "..tostring(e))end
+if not s then warn("[ GaleUI ] "..n.." failed: "..tostring(e))end
 end
 
--- ===== Bell (notification history) =====
+ui.CensorListeners=ui.CensorListeners or{}
+if not ui.CensorText then
+function ui.CensorText(self,s)
+s=tostring(s or"")
+if not self.CensorName then return s end
+if #s<3 then return string.rep("•",#s)end
+return s:sub(1,1)..string.rep("•",#s-2)..s:sub(-1)
+end
+function ui.SetCensor(self,v)
+self.CensorName=v==true
+local L=self.CensorListeners
+for i=#L,1,-1 do
+if not pcall(L[i],self.CensorName)then table.remove(L,i)end
+end
+end
+end
 Try("bell",function()
 if av.Bell~=false then
 ui.NotifyHistory=ui.NotifyHistory or{}
@@ -16223,12 +16694,53 @@ icon.AnchorPoint=Vector2.new(0.5,0.5)
 icon.Position=UDim2.fromScale(0.5,0.5)
 icon.Parent=bell
 
+local sp
+if aw.HideSearchBar and av.TopSearch~=false then
+local sbase=Cr.NewRoundFrame(999,"Squircle",{Size=UDim2.fromScale(1,1),ImageTransparency=0.93,ThemeTag={ImageColor3="Text"}})
+local sring=Cr.NewRoundFrame(999,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageTransparency=1,ImageColor3=Color3.fromHex"#0aa3c2"})
+local sic=Cr.Image("search","search",0,aw.Folder,"TopSearch",true)
+sic.Size=UDim2.fromOffset(14,14)
+sic.LayoutOrder=1
+sp=Nw("TextButton",{
+Name="TopSearch",Text="",AutoButtonColor=false,
+Size=UDim2.fromOffset(92,26),AnchorPoint=Vector2.new(1,0.5),
+Position=UDim2.new(1,-40,0.5,0),BackgroundTransparency=1,ZIndex=50,Parent=top,
+},{
+sbase,sring,
+Nw("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},{
+Nw("UIPadding",{PaddingLeft=UDim.new(0,9)}),
+Nw("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",Padding=UDim.new(0,6),SortOrder="LayoutOrder"}),
+sic,
+Nw("TextLabel",{
+LayoutOrder=2,Text="Search",TextSize=12,TextTransparency=0.4,AutomaticSize="XY",
+BackgroundTransparency=1,FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+}),
+}),
+})
+local sopen=false
+Cr.AddSignal(sp.MouseEnter,function()
+Tw(sp,0.18,{Size=UDim2.fromOffset(108,26)},Q,O):Play()
+Tw(sbase,0.15,{ImageTransparency=0.88}):Play()
+Tw(sring,0.15,{ImageTransparency=0.4}):Play()
+end)
+Cr.AddSignal(sp.MouseLeave,function()
+Tw(sp,0.18,{Size=UDim2.fromOffset(92,26)},Q,O):Play()
+Tw(sbase,0.15,{ImageTransparency=0.93}):Play()
+Tw(sring,0.2,{ImageTransparency=1}):Play()
+end)
+Cr.AddSignal(sp.MouseButton1Click,function()
+if sopen then return end
+sopen=true
+a.load'ad'.new(aw.TabModule,aw.UIElements.Main,function()sopen=false end)
+end)
+end
 local function Place()
 local off=4
 if aw.Topbar.ButtonsType=="Default"then
 off=off+top.Right.AbsoluteSize.X/(ui.UIScale or 1)+8
 end
 bell.Position=UDim2.new(1,-off,0.5,0)
+if sp then sp.Position=UDim2.new(1,-(off+34),0.5,0)end
 end
 Place()
 Cr.AddSignal(top.Right:GetPropertyChangedSignal"AbsoluteSize",Place)
@@ -16361,36 +16873,178 @@ Cr.AddSignal(bell.MouseLeave,function()Tw(hover,0.15,{ImageTransparency=1}):Play
 end
 end)
 
--- ===== UI Settings pill + tab =====
+Try("background",function()
+local holder=aw.UIElements.Main.Background
+local img=Nw("ImageLabel",{
+Name="GaleBG",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType="Crop",
+Image="",ImageTransparency=0.5,ZIndex=3,Visible=false,Parent=holder,
+},{Nw("UICorner",{CornerRadius=UDim.new(0,aw.UICorner)})})
+function ui.SetBackground(self,id)
+id=tostring(id or"")
+if id~=""and tonumber(id)then id="rbxassetid://"..id end
+img.Image=id
+img.Visible=id~=""
+end
+function ui.SetBackgroundOpacity(self,v)
+img.ImageTransparency=1-math.clamp(tonumber(v)or 0,0,1)
+end
+if type(av.BackgroundImage)=="string"then ui:SetBackground(av.BackgroundImage)end
+if av.Glow~=false then
+Nw("Frame",{
+Name="GaleGlow",Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex"#0aa3c2",
+BorderSizePixel=0,ZIndex=2,Active=false,Parent=holder,
+},{
+Nw("UICorner",{CornerRadius=UDim.new(0,aw.UICorner)}),
+Nw("UIGradient",{
+Rotation=135,
+Transparency=NumberSequence.new{
+NumberSequenceKeypoint.new(0,0.82),
+NumberSequenceKeypoint.new(0.55,0.95),
+NumberSequenceKeypoint.new(1,1),
+},
+}),
+})
+end
+end)
+Try("drag style",function()
+ui.DragStyle=ui.DragStyle or av.DragStyle or"Outline"
+local acc=Color3.fromHex"#0aa3c2"
+local ring=Cr.NewRoundFrame(aw.UICorner,"SquircleOutline",{
+Name="DragRing",Size=UDim2.fromScale(1,1),ImageTransparency=1,ImageColor3=acc,ZIndex=9980,Parent=main,
+})
+local brk=Nw("Frame",{Name="DragBrackets",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=9980,Parent=main})
+local parts={}
+local function Bar(x,y,w,h)
+table.insert(parts,Nw("Frame",{
+Size=UDim2.fromOffset(w,h),AnchorPoint=Vector2.new(x,y),
+Position=UDim2.new(x,x==0 and 6 or-6,y,y==0 and 6 or-6),
+BackgroundColor3=acc,BackgroundTransparency=1,BorderSizePixel=0,ZIndex=9980,Parent=brk,
+}))
+end
+for _,x in ipairs{0,1}do
+for _,y in ipairs{0,1}do
+Bar(x,y,18,3)
+Bar(x,y,3,18)
+end
+end
+local function Set(on)
+local k=ui.DragStyle
+Tw(ring,0.15,{ImageTransparency=(on and k=="Outline")and 0.15 or 1}):Play()
+for _,f in ipairs(parts)do
+Tw(f,0.15,{BackgroundTransparency=(on and k=="Brackets")and 0 or 1}):Play()
+end
+end
+local token=0
+Cr.AddSignal(aw.UIElements.Main:GetPropertyChangedSignal"Position",function()
+if not aw.Dragging then return end
+token=token+1
+local mine=token
+Set(true)
+task.delay(0.35,function()if mine==token then Set(false)end end)
+end)
+end)
 Try("ui settings",function()
-if av.UISettings~=false then
+if av.UISettings==false then return end
 local TM=aw.TabModule
 local st
 local function Build()
 if st then return st end
-st=TM.New({
-Title="UI Settings",Icon="settings",ShowTabTitle=true,Desc="Theme, scale and window",
-},ui.UIScale)
+st=TM.New({Title="UI Settings",Icon="settings",ShowTabTitle=false},ui.UIScale)
 local names={}
 for k in next,ui.Themes do table.insert(names,k)end
 table.sort(names)
 st:Dropdown{
-Title="Theme",Desc="Warna UI",Values=names,
+Title="Theme",
+Values=names,
 Value=(ui.Theme and ui.Theme.Name)or"Dark",
 Callback=function(v)ui:SetTheme(v)end,
 }
 st:Toggle{
-Title="Transparent window",Value=aw.Transparent==true,
+Title="Transparent window",
+Value=aw.Transparent==true,
 Callback=function(v)aw:ToggleTransparency(v)end,
 }
+st:Toggle{
+Title="Censor username",
+Desc="Hide your name in the UI",
+Value=ui.CensorName==true,
+Callback=function(v)ui:SetCensor(v)end,
+}
+st:Input{
+Title="Background",
+Desc="Image id (rbxassetid)",
+Placeholder="rbxassetid://...",
+Callback=function(v)ui:SetBackground(v)end,
+}
 st:Slider{
-Title="UI scale",Step=0.05,Value={Min=0.5,Max=1.5,Default=ui.UIScale or 1},
+Title="Background opacity",
+Step=0.05,
+Value={Min=0,Max=1,Default=0.5},
+Callback=function(v)ui:SetBackgroundOpacity(v)end,
+}
+st:Slider{
+Title="Window transparency",
+Step=0.05,
+Value={Min=0,Max=0.9,Default=0.15},
+Callback=function(v)pcall(function()aw:SetBackgroundTransparency(v)end)end,
+}
+st:Dropdown{
+Title="Drag style",
+Values={"Outline","Brackets","Off"},
+Value=ui.DragStyle or"Outline",
+Callback=function(v)ui.DragStyle=v end,
+}
+st:Toggle{
+Title="Lock UI",
+Desc="Stop the window from being dragged",
+Value=ui.UILocked==true,
+Callback=function(v)
+ui.UILocked=v
+pcall(function()aw.DragObj:Set(not v)end)
+end,
+}
+st:Slider{
+Title="UI scale",
+Step=0.05,
+Value={Min=0.5,Max=1.5,Default=ui.UIScale or 1},
 Callback=function(v)aw:SetUIScale(v)end,
 }
 st:Button{Title="Center window",Callback=function()aw:SetToTheCenter()end}
 st:Button{Title="Destroy UI",Color=Color3.fromHex"#ef4444",Callback=function()aw:Destroy()end}
 return st
 end
+
+local open=false
+local holder=Nw("Frame",{
+Name="Holder",
+Position=UDim2.new(0,8,0,40),
+Size=UDim2.new(1,-16,1,-48),
+BackgroundTransparency=1,
+ClipsDescendants=true,
+})
+local catcher=Nw("TextButton",{
+Name="SettingsCatcher",Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),
+BackgroundTransparency=1,Visible=false,ZIndex=9990,Parent=main,
+})
+local panel=Cr.NewRoundFrame(16,"Squircle",{
+Name="SettingsPanel",
+Size=UDim2.new(0,320,0.86,0),
+AnchorPoint=Vector2.new(0,1),
+Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2)-40),
+Visible=false,ZIndex=9991,Parent=main,
+ThemeTag={ImageColor3="WindowSearchBarBackground"},
+},{
+Nw("UISizeConstraint",{MaxSize=Vector2.new(320,440)}),
+Cr.NewRoundFrame(16,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageTransparency=0.85,ThemeTag={ImageColor3="Text"},
+}),
+Nw("TextLabel",{
+Text="UI Settings",TextSize=15,Position=UDim2.new(0,16,0,12),Size=UDim2.new(1,-32,0,20),
+BackgroundTransparency=1,TextXAlignment="Left",
+FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+}),
+holder,
+})
 
 local base=Cr.NewRoundFrame(12,"Squircle",{
 Size=UDim2.fromScale(1,1),ImageTransparency=0.95,ThemeTag={ImageColor3="Text"},
@@ -16424,87 +17078,306 @@ local function Active(on)
 Tw(fill,0.2,{ImageTransparency=on and 0.15 or 1}):Play()
 Tw(label,0.2,{TextTransparency=on and 0 or 0.25}):Play()
 end
-Cr.AddSignal(pill.MouseButton1Click,function()
+local function SetOpen(v)
+open=v
+Active(v)
+catcher.Visible=v
+panel.Visible=v
+if v then
 Build()
-TM:SelectTab(st.Index)
-Active(true)
-end)
+local canvas=st.UIElements.ContainerFrameCanvas
+canvas.Parent=holder
+canvas.Position=UDim2.fromOffset(0,0)
+canvas.Size=UDim2.fromScale(1,1)
+canvas.Visible=true
+panel.Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2)-30)
+Tw(panel,0.25,{Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2)-40)},Q,O):Play()
+end
+end
+Cr.AddSignal(pill.MouseButton1Click,function()SetOpen(not open)end)
+Cr.AddSignal(catcher.MouseButton1Click,function()SetOpen(false)end)
 Cr.AddSignal(pill.MouseEnter,function()Tw(base,0.15,{ImageTransparency=0.9}):Play()end)
 Cr.AddSignal(pill.MouseLeave,function()Tw(base,0.15,{ImageTransparency=0.95}):Play()end)
-local prev=TM.OnChangeFunc
-TM.OnChangeFunc=function(i)
-if prev then pcall(prev,i)end
-Active(st~=nil and i==st.Index)
-end
-end
 end)
+Try("island",function()
+if av.Island==false then return end
+local Players=game:GetService"Players"
+local RunService=game:GetService"RunService"
+local Stats=game:GetService"Stats"
+local plr=Players.LocalPlayer
+local gui=aw.UIElements.Main.Parent
+local WHITE=Color3.new(1,1,1)
+local ACCENT=Color3.fromHex"#0aa3c2"
+local AMBER=Color3.fromHex"#facc15"
+local COLLAPSED=UDim2.fromOffset(180,34)
+local EXPANDED=UDim2.fromOffset(300,166)
+local started=os.clock()
+if av.OpenButton==nil then aw.IsOpenButtonEnabled=false end
 
--- ===== Floating open/close button =====
-Try("toggle button",function()
-local tb=av.ToggleButton
-if tb==false then return end
-if not aw.IsPC and tb==nil then return end
-local t=type(tb)=="table"and tb or{}
-local UIS=game:GetService"UserInputService"
-local size=t.Size or 46
-local fill=Cr.NewRoundFrame(999,"Squircle",{
-Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Primary"},
-})
-local ic=Cr.Image(t.Icon or aw.Icon or"power","toggle",0,aw.Folder,"WindowToggle",false)
-ic.Size=UDim2.fromOffset(22,22)
-ic.AnchorPoint=Vector2.new(0.5,0.5)
-ic.Position=UDim2.fromScale(0.5,0.5)
-local btn=Nw("TextButton",{
-Name="WindowToggle",Text="",AutoButtonColor=false,
-Size=UDim2.fromOffset(size,size),
-AnchorPoint=Vector2.new(0.5,0.5),
-Position=t.Position or UDim2.new(0,34,0.5,0),
-BackgroundTransparency=1,ZIndex=500,
-Parent=aw.UIElements.Main.Parent,
+local function Lbl(props)
+props.BackgroundTransparency=1
+props.TextColor3=props.TextColor3 or WHITE
+props.FontFace=props.FontFace or Font_(Enum.FontWeight.Medium)
+props.TextXAlignment=props.TextXAlignment or"Left"
+props.TextTruncate=props.TextTruncate or"AtEnd"
+return Nw("TextLabel",props)
+end
+local bold=Font_(Enum.FontWeight.Bold)
+local semi=Font_(Enum.FontWeight.SemiBold)
+
+local iconName=type(aw.Icon)=="string"and aw.Icon or"layout-dashboard"
+local cIcon=Cr.Image(iconName,"island",0,aw.Folder,"WindowIsland",false)
+cIcon.Size=UDim2.fromOffset(16,16)
+cIcon.AnchorPoint=Vector2.new(0,0.5)
+cIcon.Position=UDim2.new(0,0,0.5,0)
+
+local cTitle=Lbl{
+Text=tostring(aw.Title or"Window"),TextSize=13,FontFace=semi,
+Position=UDim2.new(0,24,0,0),Size=UDim2.new(1,-70,1,0),
+}
+local cFps=Lbl{
+Text="0",TextSize=13,FontFace=bold,TextColor3=ACCENT,TextXAlignment="Right",
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,0),Size=UDim2.new(0,40,1,0),
+}
+local cBars=Nw("Frame",{
+AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-44,0.5,0),Size=UDim2.fromOffset(12,12),
+BackgroundTransparency=1,
 },{
-fill,
-Cr.NewRoundFrame(999,"SquircleOutline",{
-Size=UDim2.fromScale(1,1),ImageTransparency=0.7,ImageColor3=Color3.new(1,1,1),
-}),
-ic,
+Nw("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Bottom",Padding=UDim.new(0,2)}),
+Nw("Frame",{Size=UDim2.fromOffset(2,6),BackgroundColor3=ACCENT,BorderSizePixel=0}),
+Nw("Frame",{Size=UDim2.fromOffset(2,12),BackgroundColor3=ACCENT,BorderSizePixel=0}),
+Nw("Frame",{Size=UDim2.fromOffset(2,8),BackgroundColor3=ACCENT,BorderSizePixel=0}),
+Nw("Frame",{Size=UDim2.fromOffset(2,10),BackgroundColor3=ACCENT,BorderSizePixel=0}),
 })
-local dragging,moved,startMouse,startPos=false,false,nil,nil
-local function IsPress(i)
-return i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch
-end
-Cr.AddSignal(btn.InputBegan,function(i)
-if IsPress(i)then
-dragging,moved=true,false
-startMouse=i.Position
-startPos=btn.Position
-end
+local compact=Nw("Frame",{
+Name="Compact",Size=UDim2.new(1,0,0,34),BackgroundTransparency=1,
+},{
+Nw("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)}),
+cIcon,cTitle,cBars,cFps,
+})
+
+local avatar=Nw("ImageLabel",{
+Size=UDim2.fromOffset(38,38),BackgroundColor3=WHITE,BackgroundTransparency=0.9,ScaleType="Crop",
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+task.spawn(function()
+local ok,img=pcall(function()
+return Players:GetUserThumbnailAsync(plr.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
 end)
-Cr.AddSignal(UIS.InputChanged,function(i)
-if dragging and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then
-local d=i.Position-startMouse
-if d.Magnitude>6 then moved=true end
-if moved then
-btn.Position=UDim2.new(startPos.X.Scale,startPos.X.Offset+d.X,startPos.Y.Scale,startPos.Y.Offset+d.Y)
-end
-end
+if ok then avatar.Image=img end
 end)
-Cr.AddSignal(UIS.InputEnded,function(i)
-if dragging and IsPress(i)then
-dragging=false
-if not moved then
-Tw(btn,0.08,{Size=UDim2.fromOffset(size*0.88,size*0.88)}):Play()
-task.delay(0.08,function()
-Tw(btn,0.25,{Size=UDim2.fromOffset(size,size)},Q,O):Play()
+local gameName=game.Name
+task.spawn(function()
+local ok,info=pcall(function()
+return game:GetService"MarketplaceService":GetProductInfo(game.PlaceId)
 end)
-aw:Toggle()
-end
-end
-end)
-Cr.AddSignal(btn.MouseEnter,function()Tw(btn,0.15,{Size=UDim2.fromOffset(size*1.08,size*1.08)}):Play()end)
-Cr.AddSignal(btn.MouseLeave,function()Tw(btn,0.15,{Size=UDim2.fromOffset(size,size)}):Play()end)
+if ok and info and info.Name then gameName=info.Name end
 end)
 
--- ===== Auto Dashboard tab =====
+local nameLbl=Lbl{
+Text="",TextSize=14,FontFace=bold,Position=UDim2.new(0,48,0,2),Size=UDim2.new(1,-140,0,18),
+}
+local gameLbl=Lbl{
+Text="",TextSize=12,TextTransparency=0.5,Position=UDim2.new(0,48,0,21),Size=UDim2.new(1,-140,0,16),
+}
+local timeLbl=Lbl{
+Text="0s",TextSize=14,FontFace=bold,TextXAlignment="Right",
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,2),Size=UDim2.new(0,90,0,18),
+}
+local sessLbl=Lbl{
+Text="session",TextSize=10,TextTransparency=0.55,TextXAlignment="Right",
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,21),Size=UDim2.new(0,90,0,14),
+}
+
+local function Stat(x,tag,color)
+local value=Lbl{
+Text="0",TextSize=18,FontFace=bold,RichText=true,Size=UDim2.new(1,0,0,22),
+}
+local tagLbl=Lbl{
+Text=tag,TextSize=9,TextTransparency=0.55,TextXAlignment="Right",
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,0,0,8),Size=UDim2.new(0.6,0,0,12),
+}
+local track=Nw("Frame",{
+Position=UDim2.new(0,0,0,28),Size=UDim2.new(1,0,0,3),BackgroundColor3=WHITE,
+BackgroundTransparency=0.88,BorderSizePixel=0,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+local bar=Nw("Frame",{
+Size=UDim2.new(0,0,1,0),BackgroundColor3=color,BorderSizePixel=0,Parent=track,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+local f=Nw("Frame",{
+Position=x,Size=UDim2.new(0.5,-8,0,34),BackgroundTransparency=1,
+},{value,tagLbl,track})
+return f,value,bar
+end
+local fpsStat,fpsVal,fpsBar=Stat(UDim2.new(0,0,0,50),"FRAME RATE",ACCENT)
+local pingStat,pingVal,pingBar=Stat(UDim2.new(0.5,8,0,50),"PING",AMBER)
+
+local function Chip(order)
+local l=Lbl{
+Text="",TextSize=11,RichText=true,AutomaticSize="X",Size=UDim2.new(0,0,1,0),
+TextTruncate="None",
+}
+local f=Nw("Frame",{LayoutOrder=order,Size=UDim2.new(0,0,1,0),AutomaticSize="X",BackgroundTransparency=1},{
+Cr.NewRoundFrame(12,"Squircle",{
+Size=UDim2.fromScale(1,1),ImageColor3=WHITE,ImageTransparency=0.92,
+}),
+Nw("Frame",{Size=UDim2.new(0,0,1,0),AutomaticSize="X",BackgroundTransparency=1},{
+Nw("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10)}),
+l,
+}),
+})
+return f,l
+end
+local chipsRow=Nw("Frame",{
+Position=UDim2.new(0,0,0,98),Size=UDim2.new(1,0,0,24),BackgroundTransparency=1,
+},{
+Nw("UIListLayout",{FillDirection="Horizontal",Padding=UDim.new(0,6),SortOrder="LayoutOrder",VerticalAlignment="Center"}),
+})
+local chipP,chipPL=Chip(1)
+chipP.Parent=chipsRow
+local chipE,chipEL=Chip(2)
+chipE.Parent=chipsRow
+local okE,exe=pcall(function()return(identifyexecutor())end)
+chipEL.Text='<font transparency="0.5">Executor</font> <b>'..tostring(okE and exe or"Unknown")..'</b>'
+
+local hint=Lbl{
+Text="Click to open"..(aw.ToggleKey and(" or press "..aw.ToggleKey.Name)or""),
+TextSize=11,TextTransparency=0.55,Position=UDim2.new(0,0,0,132),Size=UDim2.new(1,0,0,14),
+}
+
+local full=Nw("Frame",{
+Name="Full",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Visible=false,
+},{
+Nw("UIPadding",{
+PaddingTop=UDim.new(0,14),PaddingLeft=UDim.new(0,16),
+PaddingRight=UDim.new(0,16),PaddingBottom=UDim.new(0,14),
+}),
+avatar,nameLbl,gameLbl,timeLbl,sessLbl,fpsStat,pingStat,chipsRow,hint,
+})
+
+local hit=Nw("TextButton",{
+Name="Hit",Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=5,
+})
+
+local root=Cr.NewRoundFrame(20,"Squircle",{
+Name="WindowIsland",
+AnchorPoint=Vector2.new(0.5,0),
+Position=UDim2.new(0.5,0,0,-90),
+Size=COLLAPSED,
+ImageColor3=Color3.fromRGB(12,14,18),
+ImageTransparency=0.04,
+Visible=false,
+ZIndex=600,
+Parent=gui,
+},{
+Cr.NewRoundFrame(20,"SquircleOutline",{
+Size=UDim2.fromScale(1,1),ImageColor3=WHITE,ImageTransparency=0.9,
+}),
+compact,full,hit,
+})
+
+local function FmtTime(s)
+s=math.floor(s)
+if s>=3600 then return string.format("%dh %02dm",math.floor(s/3600),math.floor(s%3600/60))end
+if s>=60 then return string.format("%dm %02ds",math.floor(s/60),s%60)end
+return s.."s"
+end
+local function Names()
+nameLbl.Text=ui:CensorText(plr.DisplayName)
+gameLbl.Text=ui.CensorName and gameName or gameName
+avatar.ImageTransparency=ui.CensorName and 1 or 0
+end
+Names()
+table.insert(ui.CensorListeners,Names)
+
+local function Ping()
+local ok,v=pcall(function()return Stats.Network.ServerStatsItem["Data Ping"]:GetValue()end)
+return ok and v or 0
+end
+local function Update(fps)
+local ping=Ping()
+cFps.Text=tostring(math.floor(fps+0.5))
+fpsVal.Text=string.format('%d <font size="11" transparency="0.5">fps</font>',math.floor(fps+0.5))
+pingVal.Text=string.format('%d <font size="11" transparency="0.5">ms</font>',math.floor(ping+0.5))
+Tw(fpsBar,0.3,{Size=UDim2.new(math.clamp(fps/144,0,1),0,1,0)}):Play()
+Tw(pingBar,0.3,{Size=UDim2.new(math.clamp(ping/300,0,1),0,1,0)}):Play()
+timeLbl.Text=FmtTime(os.clock()-started)
+gameLbl.Text=gameName
+chipPL.Text=string.format('<font transparency="0.5">Players</font> <b>%d/%d</b>',#Players:GetPlayers(),Players.MaxPlayers)
+end
+
+local running,conn,frames=false,nil,0
+local function Start()
+if running then return end
+running=true
+frames=0
+conn=RunService.RenderStepped:Connect(function()frames=frames+1 end)
+task.spawn(function()
+local last=os.clock()
+while running and root:IsDescendantOf(game)do
+task.wait(0.5)
+local now=os.clock()
+local dt=now-last
+if dt>0 then Update(frames/dt)end
+frames=0
+last=now
+end
+end)
+end
+local function Stop()
+running=false
+if conn then conn:Disconnect()conn=nil end
+end
+
+local expanded=false
+local function Expand(v)
+if expanded==v then return end
+expanded=v
+compact.Visible=not v
+full.Visible=v
+Tw(root,0.35,{Size=v and EXPANDED or COLLAPSED},Q,O):Play()
+end
+
+local token=0
+local function Show(v)
+token=token+1
+local my=token
+if v then
+Expand(false)
+root.Size=COLLAPSED
+root.Position=UDim2.new(0.5,0,0,-90)
+root.Visible=true
+Tw(root,0.5,{Position=UDim2.new(0.5,0,0,12)},Q,O):Play()
+Start()
+else
+Stop()
+Tw(root,0.3,{Position=UDim2.new(0.5,0,0,-190)},Q,Enum.EasingDirection.In):Play()
+task.delay(0.32,function()
+if token==my then root.Visible=false end
+end)
+end
+end
+
+Cr.AddSignal(hit.MouseEnter,function()Expand(true)end)
+Cr.AddSignal(hit.MouseLeave,function()Expand(false)end)
+Cr.AddSignal(hit.MouseButton1Click,function()aw:Open()end)
+
+local oOpen,oClose,oDestroy=aw.Open,aw.Close,aw.Destroy
+aw.Open=function(self,...)
+Show(false)
+return oOpen(self,...)
+end
+aw.Close=function(self,...)
+local r=oClose(self,...)
+if not aw._dying then Show(true)end
+return r
+end
+aw.Destroy=function(self,...)
+aw._dying=true
+Show(false)
+return oDestroy(self,...)
+end
+if aw.Closed then Show(true)end
+end)
 Try("dashboard",function()
 if av.Dashboard~=false then
 local dc=type(av.Dashboard)=="table"and av.Dashboard or{}
@@ -16521,7 +17394,7 @@ dt:Select()
 end
 end)
 end)
-if not ok then warn("[ WindUI ] window extras failed: "..tostring(err))end
+if not ok then warn("[ GaleUI ] window extras failed: "..tostring(err))end
 end
 
 return aw
@@ -16632,7 +17505,7 @@ Scale=aa.UIScale,
 aa.UIScaleObj=ax
 
 aa.ScreenGui=at("ScreenGui",{
-Name="WindUI",
+Name="GaleUI",
 Parent=aw,
 IgnoreGuiInset=true,
 ScreenInsets="None",
@@ -16660,17 +17533,17 @@ Name="ToolTips",
 })
 
 aa.NotificationGui=at("ScreenGui",{
-Name="WindUI/Notifications",
+Name="GaleUI/Notifications",
 Parent=aw,
 IgnoreGuiInset=true,
 })
 aa.DropdownGui=at("ScreenGui",{
-Name="WindUI/Dropdowns",
+Name="GaleUI/Dropdowns",
 Parent=aw,
 IgnoreGuiInset=true,
 })
 aa.TooltipGui=at("ScreenGui",{
-Name="WindUI/Tooltips",
+Name="GaleUI/Tooltips",
 Parent=aw,
 IgnoreGuiInset=true,
 })
@@ -16843,8 +17716,8 @@ function aa.CreateWindow(az,aA)
 local aB=a.load'ae'
 
 if not am:IsStudio()and writefile then
-if not isfolder"WindUI"then
-makefolder"WindUI"
+if not isfolder"GaleUI"then
+makefolder"GaleUI"
 end
 if aA.Folder then
 makefolder(aA.Folder)
