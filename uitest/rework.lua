@@ -18750,6 +18750,99 @@ KeySystem.Jnkie = import("utilities/jnkie")
 return KeySystem
 end
 
+function a.lexs()
+local HttpService=game:GetService"HttpService"
+local Players=game:GetService"Players"
+local M={}
+
+local function httpRequest(o)
+local fn=(syn and syn.request)or(http and http.request)or http_request or request or(fluxus and fluxus.request)
+if not fn then return nil,"your executor has no HTTP request function"end
+local ok,res=pcall(fn,o)
+if not ok then return nil,tostring(res)end
+return res
+end
+
+local function getHwid()
+local ok,id=pcall(function()
+if gethwid then return gethwid()end
+return game:GetService"RbxAnalyticsService":GetClientId()
+end)
+if ok and id and tostring(id)~=""then return tostring(id)end
+return nil
+end
+
+function M.new(cfg)
+local api=tostring(cfg.API or cfg.Url or""):gsub("/+$","")
+local file=cfg.SaveFile or"LexsHub/key.txt"
+local dir=file:match"^(.*)[/\\][^/\\]+$"
+local self={}
+
+function self.fromLoader()
+local key=(getgenv and getgenv().script_key)or _G.script_key or script_key
+if type(key)=="string"and key~=""then return key end
+return nil
+end
+
+function self.readSaved()
+if isfile and readfile and isfile(file)then
+local ok,data=pcall(readfile,file)
+if ok and data then
+local key=tostring(data):gsub("%s+","")
+if key~=""then return key end
+end
+end
+return nil
+end
+
+function self.save(key)
+if not writefile then return end
+pcall(function()
+if dir and makefolder and isfolder and not isfolder(dir)then makefolder(dir)end
+writefile(file,key)
+end)
+end
+
+function self.forget()
+if delfile and isfile and isfile(file)then pcall(delfile,file)end
+end
+
+function self.check(key)
+if api==""then return false,"Lexs.API is not set"end
+if type(key)~="string"or key==""then return false,"no key given"end
+local hwid=getHwid()
+if not hwid then return false,"could not read your HWID"end
+local res,err=httpRequest({
+Url=api.."/redeem",
+Method="POST",
+Headers={["Content-Type"]="application/json"},
+Body=HttpService:JSONEncode({
+key=key,
+hwid=hwid,
+gameId=game.GameId,
+placeId=game.PlaceId,
+username=Players.LocalPlayer and Players.LocalPlayer.Name or"unknown",
+}),
+})
+if not res then return false,err end
+local decoded,body=pcall(function()return HttpService:JSONDecode(res.Body)end)
+if not decoded or type(body)~="table"then
+return false,"unexpected answer from the key server (HTTP "..tostring(res.StatusCode)..")"
+end
+if body.status=="premium"then
+return true,body.message or"ok",body
+elseif body.status=="kick"then
+return false,"HWID limit reached. Press Reset HWID in the Discord panel, then run the script again.",body
+end
+return false,body.message or"invalid key",body
+end
+
+return self
+end
+
+return M
+end
+
 function a._()
 
 return{
@@ -24042,6 +24135,28 @@ b=false
 
 local function loadKeysystem()
 local ks=aA.KeySystem
+local lx=type(ks.Lexs)=="table"and a.load'lexs'.new(ks.Lexs)or nil
+if lx then
+local pre=lx.fromLoader()or lx.readSaved()
+if pre then
+local ok,msg,body=lx.check(pre)
+if ok then
+lx.save(pre)
+b=true
+return
+end
+warn("[ GaleUI ] "..tostring(msg))
+if body and body.status=="free"then lx.forget()end
+end
+local ks2={}
+for k,v in next,ks do ks2[k]=v end
+ks2.API={{Type="custom",CheckKey=function(key)
+local ok,msg=lx.check(key)
+if ok then lx.save(key)end
+return ok==true,msg
+end}}
+ks=ks2
+end
 local o={
 Title=aA.Title,
 Description=ks.Note or ks.Description,
