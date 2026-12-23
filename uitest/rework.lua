@@ -12,6 +12,7 @@
     Github: https://github.com/Footagesus/WindUI
     Discord: https://discord.gg/ftgs-development-hub-1300692552005189632
     License: MIT
+    Modified By lexss
 ]]
 
 type ConfigType__DARKLUA_TYPE_a={
@@ -19337,19 +19338,20 @@ Parent=inner,LayoutOrder=0,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Tex
 TextSize=15,TextXAlignment="Left",TextTruncate="AtEnd",Visible=cfg.Title~=nil,
 FontFace=Font.new(Creator.Font,bold),ThemeTag={TextColor3="Text"},
 })
-local box=New("Frame",{Parent=inner,LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
-New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,0)}),
-})
+local box=New("Frame",{Parent=inner,LayoutOrder=1,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1})
 Creator.NewRoundFrame(corner-2,"Squircle",{
 Parent=box,Size=UDim2.fromScale(1,1),ImageColor3=Color3.new(0,0,0),ImageTransparency=0.55,
 })
 Creator.NewRoundFrame(corner-2,"SquircleOutline",{
 Parent=box,Size=UDim2.fromScale(1,1),ImageTransparency=0.9,ThemeTag={ImageColor3="Text"},
 })
+local rows=New("Frame",{Parent=box,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,0)}),
+})
 
 local function RowFrame(order,h)
 return New("Frame",{
-Parent=box,LayoutOrder=order,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1,
+Parent=rows,LayoutOrder=order,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1,
 },{
 New("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)}),
 New("UIListLayout",{FillDirection="Horizontal",VerticalAlignment="Center",SortOrder="LayoutOrder"}),
@@ -19378,11 +19380,11 @@ end
 local head=RowFrame(0,32)
 for i,c in ipairs(el.Columns)do Cell(head,i,c.Title,true)end
 New("Frame",{
-Parent=box,LayoutOrder=1,Size=UDim2.new(1,0,0,1),BackgroundTransparency=0.92,BorderSizePixel=0,
+Parent=rows,LayoutOrder=1,Size=UDim2.new(1,0,0,1),BackgroundTransparency=0.92,BorderSizePixel=0,
 ThemeTag={BackgroundColor3="Text"},
 })
 local empty=New("TextLabel",{
-Parent=box,LayoutOrder=2,Size=UDim2.new(1,0,0,36),BackgroundTransparency=1,Text=cfg.Empty or"No data",
+Parent=rows,LayoutOrder=2,Size=UDim2.new(1,0,0,36),BackgroundTransparency=1,Text=cfg.Empty or"No data",
 TextSize=12,TextTransparency=0.55,FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
 })
 local frames={}
