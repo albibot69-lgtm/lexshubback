@@ -8990,7 +8990,7 @@ Values=ao.Values or{},
 MenuWidth=ao.MenuWidth or 180,
 Value=ao.Value,
 AllowNone=ao.AllowNone,
-SearchBarEnabled=ao.SearchBarEnabled or false,
+SearchBarEnabled=ao.SearchBarEnabled==nil and #(ao.Values or{})>5 or ao.SearchBarEnabled==true,
 Multi=ao.Multi,
 Callback=ao.Callback or nil,
 
@@ -19388,43 +19388,114 @@ Parent=rows,LayoutOrder=2,Size=UDim2.new(1,0,0,36),BackgroundTransparency=1,Text
 TextSize=12,TextTransparency=0.55,FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
 })
 local frames={}
+local pagOn=cfg.Pagination~=false
+local size=math.max(1,math.floor(cfg.PageSize or 5))
+local page=1
 
-local function Add(row,animate)
-counter=counter+1
-local f=RowFrame(1000-counter,34)
-local labels={}
+local foot=New("Frame",{Parent=inner,LayoutOrder=2,Size=UDim2.new(1,0,0,28),BackgroundTransparency=1,Visible=false})
+local function NavBtn(text,side)
+local b=New("TextButton",{
+Parent=foot,AnchorPoint=Vector2.new(side==0 and 0 or 1,0.5),Position=UDim2.new(side,0,0.5,0),Size=UDim2.fromOffset(78,26),
+BackgroundTransparency=1,Text="",AutoButtonColor=false,
+})
+local bg=Creator.NewRoundFrame(8,"Squircle",{
+Parent=b,Size=UDim2.fromScale(1,1),ImageTransparency=0.9,ThemeTag={ImageColor3="Text"},
+})
+local lb=New("TextLabel",{
+Parent=b,Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=text,TextSize=12,
+FontFace=Font.new(Creator.Font,semi),ThemeTag={TextColor3="Text"},
+})
+b.MouseEnter:Connect(function()Tween(bg,0.15,{ImageTransparency=0.8}):Play()end)
+b.MouseLeave:Connect(function()Tween(bg,0.2,{ImageTransparency=0.9}):Play()end)
+return b,lb,bg
+end
+local prev,prevL=NavBtn("‹  Previous",0)
+local nextB,nextL=NavBtn("Next  ›",1)
+local pageL=New("TextLabel",{
+Parent=foot,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(1,-170,1,0),
+BackgroundTransparency=1,Text="",TextSize=12,TextTransparency=0.35,FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),
+ThemeTag={TextColor3="Text"},
+})
+
+local function Pages()
+if not pagOn then return 1 end
+return math.max(1,math.ceil(#el.Rows/size))
+end
+
+local function Build(row,idx,animate)
+local f=RowFrame(idx,34)
 for i=1,#el.Columns do
 local l=Cell(f,i,row[i])
-table.insert(labels,l)
 if animate then
 local t=l.TextTransparency
 l.TextTransparency=1
 Tween(l,0.3,{TextTransparency=t}):Play()
 end
 end
-table.insert(frames,1,f)
-empty.Visible=false
-if max and #frames>max then
-local old=table.remove(frames)
-old:Destroy()
-table.remove(el.Rows)
+table.insert(frames,f)
+end
+
+local function Render(animateFirst)
+for _,f in ipairs(frames)do f:Destroy()end
+frames={}
+local n=#el.Rows
+local pc=Pages()
+if page>pc then page=pc end
+if page<1 then page=1 end
+local from,to=1,n
+if pagOn then
+from=(page-1)*size+1
+to=math.min(n,from+size-1)
+end
+for i=from,to do
+Build(el.Rows[i],i-from+1,animateFirst and i==from)
+end
+empty.Visible=n==0
+foot.Visible=pagOn and n>size
+if foot.Visible then
+pageL.Text="Page "..page.." / "..pc.."  ·  "..n.." rows"
+prevL.TextTransparency=page>1 and 0 or 0.6
+nextL.TextTransparency=page<pc and 0 or 0.6
 end
 end
 
+prev.MouseButton1Click:Connect(function()
+if page>1 then page=page-1 Render(false)end
+end)
+nextB.MouseButton1Click:Connect(function()
+if page<Pages()then page=page+1 Render(false)end
+end)
+
 function el.AddRow(_,row)
 table.insert(el.Rows,1,row)
-Add(row,true)
+if max then
+while #el.Rows>max do table.remove(el.Rows)end
+end
+Render(page==1)
 end
 function el.SetRows(_,rows)
-for _,f in ipairs(frames)do f:Destroy()end
-frames={}
 el.Rows={}
-counter=0
-for i=#(rows or{}),1,-1 do
-table.insert(el.Rows,1,rows[i])
+for i,r in ipairs(rows or{})do
+if max and i>max then break end
+el.Rows[i]=r
 end
-for i=#el.Rows,1,-1 do Add(el.Rows[i],false)end
-empty.Visible=#frames==0
+page=1
+Render(false)
+end
+function el.SetPage(_,n)
+page=tonumber(n)or 1
+Render(false)
+end
+function el.GetPage()return page end
+function el.SetPagination(_,on)
+pagOn=on~=false
+page=1
+Render(false)
+end
+function el.SetPageSize(_,n)
+size=math.max(1,math.floor(tonumber(n)or 5))
+page=1
+Render(false)
 end
 function el.Clear()el:SetRows{}end
 function el.SetTitle(_,t)
@@ -25160,9 +25231,10 @@ if e.Cham then e.Cham:Destroy()end
 end
 
 local function Make(p,char)
-local root=char:FindFirstChild"HumanoidRootPart"
+if not screen then return nil end
+local root=char:FindFirstChild"HumanoidRootPart"or char.PrimaryPart or char:FindFirstChild"Head"or char:FindFirstChildWhichIsA"BasePart"
 local hum=char:FindFirstChildOfClass"Humanoid"
-if not(root and hum)then return nil end
+if not root then return nil end
 local e={P=p,Char=char,Root=root,Hum=hum}
 e.Frame=Nw("Frame",{Name=p.Name,BackgroundTransparency=1,Visible=false,Parent=screen})
 e.Box=Nw("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=e.Frame})
@@ -25219,7 +25291,7 @@ end
 
 local function Text(e)
 local h=e.Hum
-local p=math.clamp(h.Health/math.max(h.MaxHealth,1),0,1)
+local p=h and math.clamp(h.Health/math.max(h.MaxHealth,1),0,1)or 1
 local f=e.Health.Fill
 f.Size=UDim2.fromScale(1,p)
 f.BackgroundColor3=Color3.fromRGB(255*(1-p)+80*p,70+150*p,90)
@@ -25230,6 +25302,7 @@ e.Dist.Text=c and math.floor((c.CFrame.Position-e.Root.Position).Magnitude).."m"
 end
 
 local function Sync()
+if not screen then return end
 local seen={}
 for _,p in ipairs(Players:GetPlayers())do
 if p~=plr then
@@ -25241,12 +25314,20 @@ Kill(e)
 ents[p]=nil
 e=nil
 end
-if not e and char then
-e=Make(p,char)
-ents[p]=e
-if e then Style(e)end
+if e and not e.Root.Parent then
+Kill(e)
+ents[p]=nil
+e=nil
 end
-if e then Text(e)end
+if not e and char then
+local ok,r=pcall(Make,p,char)
+e=ok and r or nil
+if e then
+ents[p]=e
+Style(e)
+end
+end
+if e then pcall(Text,e)end
 end
 end
 for p,e in next,ents do
@@ -25257,18 +25338,18 @@ end
 end
 end
 
-local function Step()
+local function StepRaw()
 local c=workspace.CurrentCamera
 if not c then return end
 local vp=c.ViewportSize
 local snap=esp.Elements.Snapline
 for _,e in next,ents do
 local r=e.Root
-if r.Parent and e.Hum.Health>0 then
+if r.Parent and(not e.Hum or e.Hum.Health>0)then
 local top,on1=c:WorldToViewportPoint(r.Position+Vector3.new(0,3,0))
 local bot,on2=c:WorldToViewportPoint(r.Position-Vector3.new(0,3.2,0))
 if(on1 or on2)and top.Z>0 and bot.Z>0 then
-local h=math.abs(bot.Y-top.Y)
+local h=math.max(math.abs(bot.Y-top.Y),6)
 local w=h*0.55
 e.Frame.Visible=true
 e.Frame.Position=UDim2.fromOffset(math.floor(top.X-w/2),math.floor(math.min(top.Y,bot.Y)))
@@ -25291,31 +25372,40 @@ end
 end
 end
 
+local function Step()
+local ok=pcall(StepRaw)
+if not ok then
+for _,e in next,ents do
+if not(e.Frame and e.Frame.Parent)then Kill(e)ents[e.P]=nil end
+end
+end
+end
+
 function esp.SetEnabled(_,v)
 v=v==true
 if v==esp.Enabled then return end
 esp.Enabled=v
 running=running+1
 local my=running
-if v then
-screen=Nw("ScreenGui",{Name="GaleESPWorld",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=2147482000,Parent=host})
-folder=Nw("Folder",{Name="GaleESPChams",Parent=host})
-Sync()
-stepConn=RunService.RenderStepped:Connect(Step)
-task.spawn(function()
-while esp.Enabled and running==my and alive do
-task.wait(0.3)
-Sync()
-end
-end)
-else
 if stepConn then
 stepConn:Disconnect()
 stepConn=nil
 end
+for _,e in next,ents do Kill(e)end
 ents={}
 if screen then screen:Destroy()screen=nil end
 if folder then folder:Destroy()folder=nil end
+if v then
+screen=Nw("ScreenGui",{Name="GaleESPWorld",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=2147482000,Parent=host})
+folder=Nw("Folder",{Name="GaleESPChams",Parent=host})
+pcall(Sync)
+stepConn=RunService.RenderStepped:Connect(Step)
+task.spawn(function()
+while esp.Enabled and running==my and alive do
+task.wait(0.3)
+if esp.Enabled and running==my and alive then pcall(Sync)end
+end
+end)
 end
 Fire("Enabled",v)
 if aw._PrefSet then aw._PrefSet("ESPWorld",v)end
