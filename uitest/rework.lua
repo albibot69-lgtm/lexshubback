@@ -12,7 +12,6 @@
     Github: https://github.com/Footagesus/WindUI
     Discord: https://discord.gg/ftgs-development-hub-1300692552005189632
     License: MIT
-    Modified By lexss
 ]]
 
 type ConfigType__DARKLUA_TYPE_a={
@@ -1146,6 +1145,7 @@ return z
 end
 
 function r.Tween(u,v,x,...)
+if r.Low then v=0.01 end
 return f:Create(u,TweenInfo.new(v,...),x)
 end
 
@@ -19442,6 +19442,315 @@ end
 return T
 end
 
+function a.gs()
+local Creator=a.load'd'
+local New,Tween=Creator.New,Creator.Tween
+local UIS=game:GetService"UserInputService"
+local Icons=a.load'ac'
+local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
+local S={}
+
+local function Esc(s)
+return(tostring(s or""):gsub("&","&amp;"):gsub("<","&lt;"):gsub(">","&gt;"))
+end
+
+local function Mark(text,tok)
+text=tostring(text or"")
+if tok==nil or tok==""then return Esc(text)end
+local i,j=text:lower():find(tok,1,true)
+if not i then return Esc(text)end
+return Esc(text:sub(1,i-1)).."<b>"..Esc(text:sub(i,j)).."</b>"..Esc(text:sub(j+1))
+end
+
+local function IconOf(name)
+local ok,ic=pcall(Creator.Icon,name or"search")
+if ok and ic then return ic end
+ok,ic=pcall(Creator.Icon,"search")
+return ok and ic or nil
+end
+
+local function Collect(tabs)
+local keys={}
+for k in next,tabs do table.insert(keys,k)end
+table.sort(keys,function(x,y)
+if type(x)=="number"and type(y)=="number"then return x<y end
+return tostring(x)<tostring(y)
+end)
+local items={}
+for order,k in ipairs(keys)do
+local tab=tabs[k]
+local tt=tostring(tab.Title or"")
+table.insert(items,{Kind="Tab",Title=tt,Crumb="Tab",Icon=Icons.Tab,Tab=tab,Idx=k,Order=order*1000,Low=tt:lower(),LowDesc="",LowCrumb=""})
+local n=0
+for ei,el in next,tab.Elements do
+if el.__type~="Section"and el.Title then
+n=n+1
+local t=tostring(el.Title)
+local d=el.Desc and tostring(el.Desc)or nil
+table.insert(items,{
+Kind=el.__type or"Element",Title=t,Desc=d,Crumb=tt,Icon=Icons[el.__type]or Icons.Tab,
+Tab=tab,Idx=k,EIdx=ei,Order=order*1000+n,Low=t:lower(),LowDesc=d and d:lower()or"",LowCrumb=tt:lower(),
+})
+end
+end
+end
+return items
+end
+
+local function Score(it,tokens)
+local s=0
+for _,t in ipairs(tokens)do
+local p=it.Low:find(t,1,true)
+if p then
+if p==1 then s=s+100
+elseif it.Low:sub(p-1,p-1)==" "then s=s+60
+else s=s+40 end
+elseif it.LowDesc:find(t,1,true)then
+s=s+15
+elseif it.LowCrumb:find(t,1,true)then
+s=s+5
+else
+return 0
+end
+end
+if it.Kind=="Tab"then s=s+10 end
+return s
+end
+
+function S.new(tabModule,host,onClose)
+local self={}
+local conns={}
+local rows={}
+local shown={}
+local sel=0
+local closed=false
+local token=0
+local items=Collect(tabModule.Tabs)
+
+local root=New("TextButton",{
+Name="GaleSearch",Text="",AutoButtonColor=false,Size=UDim2.fromScale(1,1),
+BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=1,ZIndex=99999990,Parent=host,
+})
+local scale=New("UIScale",{Scale=0.95})
+local panel=New("Frame",{
+Name="Panel",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0.14,0),
+Size=UDim2.new(1,-32,0,0),AutomaticSize="Y",BackgroundTransparency=1,Active=true,Parent=root,
+},{
+New("UISizeConstraint",{MaxSize=Vector2.new(460,math.huge)}),
+scale,
+})
+Creator.NewRoundFrame(20,"Squircle",{
+Parent=panel,Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Dialog"},
+})
+Creator.NewRoundFrame(20,"SquircleOutline",{
+Parent=panel,Size=UDim2.fromScale(1,1),ImageTransparency=0.8,ThemeTag={ImageColor3="Primary"},
+})
+local content=New("Frame",{Parent=panel,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
+New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,0)}),
+})
+
+local head=New("Frame",{Parent=content,LayoutOrder=1,Size=UDim2.new(1,0,0,56),BackgroundTransparency=1})
+local ic=IconOf("search")
+New("ImageLabel",{
+Parent=head,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,18,0.5,0),Size=UDim2.fromOffset(18,18),
+BackgroundTransparency=1,Image=ic and ic[1]or"",ImageRectSize=ic and ic[2].ImageRectSize or Vector2.zero,
+ImageRectOffset=ic and ic[2].ImageRectPosition or Vector2.zero,ThemeTag={ImageColor3="Icon"},
+})
+local box=New("TextBox",{
+Parent=head,Position=UDim2.fromOffset(46,0),Size=UDim2.new(1,-112,1,0),BackgroundTransparency=1,
+Text="",PlaceholderText="Search tabs and options",ClearTextOnFocus=false,TextXAlignment="Left",TextSize=16,
+FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),
+ThemeTag={TextColor3="Text",PlaceholderColor3="Placeholder"},
+})
+local esc=New("TextButton",{
+Parent=head,Text="ESC",TextSize=11,AutoButtonColor=false,AnchorPoint=Vector2.new(1,0.5),
+Position=UDim2.new(1,-14,0.5,0),Size=UDim2.fromOffset(40,22),BackgroundTransparency=0.92,
+FontFace=Font.new(Creator.Font,Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text",BackgroundColor3="Text"},
+},{New("UICorner",{CornerRadius=UDim.new(0,7)})})
+New("Frame",{
+Parent=content,LayoutOrder=2,Size=UDim2.new(1,0,0,1),BackgroundTransparency=0.92,BorderSizePixel=0,
+ThemeTag={BackgroundColor3="Text"},
+})
+local scroll=New("ScrollingFrame",{
+Parent=content,LayoutOrder=3,Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,BorderSizePixel=0,
+ScrollBarThickness=3,AutomaticCanvasSize="Y",CanvasSize=UDim2.new(0,0,0,0),ElasticBehavior="Never",
+ScrollBarImageTransparency=0.6,
+},{
+New("UIPadding",{PaddingTop=UDim.new(0,8),PaddingBottom=UDim.new(0,8),PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)}),
+New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,2)}),
+})
+local foot=New("TextLabel",{
+Parent=content,LayoutOrder=4,Size=UDim2.new(1,0,0,26),BackgroundTransparency=1,TextSize=11,TextTransparency=0.55,
+Text="↑ ↓ move     Enter open     Esc close",FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),
+ThemeTag={TextColor3="Text"},
+})
+
+local function Fit()
+local h=math.clamp(scroll.UIListLayout.AbsoluteContentSize.Y+16,0,340)
+Tween(scroll,0.14,{Size=UDim2.new(1,0,0,h)},Q,O):Play()
+end
+table.insert(conns,scroll.UIListLayout:GetPropertyChangedSignal"AbsoluteContentSize":Connect(Fit))
+
+function self.Close(_,instant)
+if closed then return end
+closed=true
+for _,c in ipairs(conns)do c:Disconnect()end
+conns={}
+if onClose then pcall(onClose)end
+Tween(scale,0.14,{Scale=0.96},Q,O):Play()
+Tween(root,0.14,{BackgroundTransparency=1}):Play()
+task.delay(0.16,function()root:Destroy()end)
+end
+
+local function Pick(i)
+if rows[sel]then
+Tween(rows[sel].Bg,0.08,{ImageTransparency=1}):Play()
+rows[sel].Bar.Visible=false
+end
+sel=i
+local r=rows[i]
+if not r then return end
+Tween(r.Bg,0.08,{ImageTransparency=0.9}):Play()
+r.Bar.Visible=true
+local top=r.Btn.AbsolutePosition.Y-scroll.AbsolutePosition.Y+scroll.CanvasPosition.Y
+local bot=top+r.Btn.AbsoluteSize.Y
+if top<scroll.CanvasPosition.Y then
+scroll.CanvasPosition=Vector2.new(0,math.max(top-8,0))
+elseif bot>scroll.CanvasPosition.Y+scroll.AbsoluteSize.Y then
+scroll.CanvasPosition=Vector2.new(0,bot-scroll.AbsoluteSize.Y+8)
+end
+end
+
+local function Go(it)
+if not it then return end
+self:Close()
+task.defer(function()
+tabModule:SelectTab(it.Idx)
+if it.EIdx and it.Tab.ScrollToTheElement then
+pcall(function()it.Tab:ScrollToTheElement(it.EIdx)end)
+end
+end)
+end
+
+local function Build(list,tok)
+for _,r in ipairs(rows)do r.Btn:Destroy()end
+rows={}
+shown=list
+sel=0
+for _,c in ipairs(scroll:GetChildren())do
+if c.Name=="Empty"then c:Destroy()end
+end
+if #list==0 then
+New("TextLabel",{
+Name="Empty",Parent=scroll,Size=UDim2.new(1,0,0,70),BackgroundTransparency=1,TextSize=14,TextTransparency=0.45,
+Text="No results",FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+Fit()
+return
+end
+for i,it in ipairs(list)do
+local h=it.Desc and 52 or 44
+local btn=New("TextButton",{
+Parent=scroll,LayoutOrder=i,Text="",AutoButtonColor=false,Size=UDim2.new(1,0,0,h),BackgroundTransparency=1,
+})
+local bg=Creator.NewRoundFrame(12,"Squircle",{
+Parent=btn,Size=UDim2.fromScale(1,1),ImageTransparency=1,ThemeTag={ImageColor3="Text"},
+})
+local bar=New("Frame",{
+Parent=btn,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,0,0.5,0),Size=UDim2.fromOffset(3,h-22),
+BorderSizePixel=0,Visible=false,ThemeTag={BackgroundColor3="Primary"},
+},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+local ico=IconOf(it.Icon)
+New("ImageLabel",{
+Parent=btn,AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,14,0.5,0),Size=UDim2.fromOffset(18,18),
+BackgroundTransparency=1,Image=ico and ico[1]or"",ImageRectSize=ico and ico[2].ImageRectSize or Vector2.zero,
+ImageRectOffset=ico and ico[2].ImageRectPosition or Vector2.zero,ImageTransparency=0.1,ThemeTag={ImageColor3="Icon"},
+})
+New("TextLabel",{
+Parent=btn,Position=UDim2.new(0,44,0,it.Desc and 8 or 0),Size=UDim2.new(1,-134,0,it.Desc and 18 or h),
+BackgroundTransparency=1,RichText=true,Text=Mark(it.Title,tok),TextSize=14,TextXAlignment="Left",TextTruncate="AtEnd",
+FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+if it.Desc then
+New("TextLabel",{
+Parent=btn,Position=UDim2.new(0,44,0,27),Size=UDim2.new(1,-134,0,16),BackgroundTransparency=1,RichText=true,
+Text=Mark(it.Desc,tok),TextSize=12,TextTransparency=0.45,TextXAlignment="Left",TextTruncate="AtEnd",
+FontFace=Font.new(Creator.Font,Enum.FontWeight.Regular),ThemeTag={TextColor3="Text"},
+})
+end
+New("TextLabel",{
+Parent=btn,AnchorPoint=Vector2.new(1,0.5),Position=UDim2.new(1,-12,0.5,0),Size=UDim2.fromOffset(80,16),
+BackgroundTransparency=1,Text=it.Kind=="Tab"and"Tab"or it.Crumb,TextSize=11,TextTransparency=0.55,TextXAlignment="Right",
+TextTruncate="AtEnd",FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+rows[i]={Btn=btn,Bg=bg,Bar=bar}
+btn.MouseEnter:Connect(function()if sel~=i then Pick(i)end end)
+btn.MouseButton1Click:Connect(function()Go(it)end)
+end
+Pick(1)
+Fit()
+end
+
+local function Run()
+local q=box.Text:lower():gsub("^%s+",""):gsub("%s+$","")
+local list={}
+if q==""then
+for _,it in ipairs(items)do
+if it.Kind=="Tab"then table.insert(list,it)end
+end
+Build(list,"")
+return
+end
+local tokens={}
+for w in q:gmatch"%S+"do table.insert(tokens,w)end
+local scored={}
+for _,it in ipairs(items)do
+local s=Score(it,tokens)
+if s>0 then table.insert(scored,{it,s})end
+end
+table.sort(scored,function(x,y)
+if x[2]~=y[2]then return x[2]>y[2]end
+return x[1].Order<y[1].Order
+end)
+for i=1,math.min(#scored,30)do list[i]=scored[i][1]end
+Build(list,tokens[1])
+end
+
+table.insert(conns,box:GetPropertyChangedSignal"Text":Connect(function()
+token=token+1
+local my=token
+task.delay(0.06,function()
+if my==token and not closed then Run()end
+end)
+end))
+table.insert(conns,box.FocusLost:Connect(function(enter)
+if enter then Go(shown[sel])end
+end))
+table.insert(conns,UIS.InputBegan:Connect(function(i)
+if i.KeyCode==Enum.KeyCode.Escape then
+self:Close()
+elseif i.KeyCode==Enum.KeyCode.Down and #rows>0 then
+Pick(sel%#rows+1)
+elseif i.KeyCode==Enum.KeyCode.Up and #rows>0 then
+Pick((sel-2)%#rows+1)
+end
+end))
+table.insert(conns,esc.MouseButton1Click:Connect(function()self:Close()end))
+table.insert(conns,root.MouseButton1Click:Connect(function()self:Close()end))
+
+Run()
+Tween(scale,0.2,{Scale=1},Q,O):Play()
+Tween(root,0.2,{BackgroundTransparency=0.55}):Play()
+task.defer(function()
+if not closed then box:CaptureFocus()end
+end)
+if UIS.TouchEnabled and not UIS.KeyboardEnabled then foot.Visible=false end
+return self
+end
+
+return S
+end
+
 function a._()
 
 return{
@@ -23367,7 +23676,7 @@ end)
 Cr.AddSignal(sp.MouseButton1Click,function()
 if sopen then return end
 sopen=true
-a.load'ad'.new(aw.TabModule,aw.UIElements.Main,function()sopen=false end)
+a.load'gs'.new(aw.TabModule,aw.UIElements.Main,function()sopen=false end)
 end)
 end
 local function Place()
@@ -23642,7 +23951,8 @@ Surface={"ElementBackground","Dialog"},
 Text={"Text"},
 Muted={"Placeholder","Icon"},
 }
-local prefs={Dim=true,Blur=false,ESP=av.ESPPreview==true,KeybindList=av.KeybindList~=false,LowGfx=false}
+local kbDD
+local prefs={Dim=true,Blur=false,ESP=av.ESPPreview==true,KeybindList=av.KeybindList~=false,LowGfx=false,ESPWorld=av.ESPEnabled==true}
 local Pref={}
 
 local dim=Nw("Frame",{
@@ -23689,10 +23999,15 @@ if k=="Dim"or k=="Blur"then
 ApplyFx()
 elseif k=="ESP"then
 if aw.ESP then aw.ESP:SetVisible(v)end
+elseif k=="ESPWorld"then
+if aw.ESP then aw.ESP:SetEnabled(v)end
 elseif k=="KeybindList"then
 if aw.KeybindList then aw.KeybindList:SetVisible(v)end
 elseif k=="LowGfx"then
 aw._low=v
+Cr.Low=v
+local g=aw.UIElements.Main:FindFirstChild("GaleGlow",true)
+if g then g.Visible=not v end
 end
 end
 function Pref.Set(k,v)
@@ -23703,6 +24018,7 @@ pcall(function()tg[k]:Set(v==true)end)
 busy=false
 end
 end
+aw._PrefSet=Pref.Set
 
 aw._cleanups=aw._cleanups or{}
 table.insert(aw._cleanups,function()
@@ -23750,7 +24066,7 @@ end
 tc={}
 end
 local function ThemeState()
-local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil}
+local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil,KBPos=aw.KeybindList and aw.KeybindList:GetPosition()or nil,ESPEl=aw.ESP and aw.ESP.Elements or nil}
 for k,v in next,prefs do t.Prefs[k]=v end
 for k,c in next,tc do t[k]=Hex(c)end
 return t
@@ -23774,6 +24090,13 @@ if prefs[k]~=nil then Pref.Set(k,v)end
 end
 end
 if aw._KBApply then aw._KBApply(t.Keys)end
+if type(t.ESPEl)=="table"and aw.ESP then
+for k,v in next,t.ESPEl do aw.ESP:Set(k,v)end
+end
+if t.KBPos and kbDD then
+pcall(function()kbDD:Select(t.KBPos)end)
+if aw.KeybindList then aw.KeybindList:SetPosition(t.KBPos)end
+end
 end
 
 local cm=aw.ConfigManager
@@ -23969,6 +24292,7 @@ end
 PT(E,"Dim","Dim background","Darken the game behind the window")
 PT(E,"Blur","Blur background","Blur the game behind the window")
 PT(E,"ESP","ESP Preview","Character preview panel on the left")
+PT(E,"ESPWorld","ESP in game","Draw ESP on other players with the elements you pick")
 PT(E,"LowGfx","Low graphics","Fewer animations for weak devices")
 E:Toggle{
 Title="Transparent",Value=aw.Transparent==true,Flag=false,
@@ -23981,6 +24305,13 @@ Callback=function(v)pcall(function()aw:SetBackgroundTransparency(v)end)end,
 
 local I=TB:Tab{Title="Interface",Icon="layout-dashboard"}
 PT(I,"KeybindList","Keybind list","Show active keybind toggles on screen")
+kbDD=I:Dropdown{
+Title="Keybind list position",Values={"Left Middle","Left Top","Left Bottom","Right Middle","Right Top","Right Bottom","Top Center","Bottom Center","Center"},
+Value=av.KeybindListPosition or"Left Middle",Flag=false,
+Callback=function(v)
+if aw.KeybindList then aw.KeybindList:SetPosition(v)end
+end,
+}
 I:Toggle{
 Title="Censor username",Desc="Hide your name in the UI",Value=ui.CensorName==true,Flag=false,
 Callback=function(v)ui:SetCensor(v)end,
@@ -24177,6 +24508,20 @@ local entries={}
 local listening
 local host=aw.UIElements.Main.Parent
 local show=av.KeybindList~=false
+local alive=true
+local POS={
+["Left Middle"]={Vector2.new(0,0.5),UDim2.new(0,14,0.5,0)},
+["Left Top"]={Vector2.new(0,0),UDim2.new(0,14,0,74)},
+["Left Bottom"]={Vector2.new(0,1),UDim2.new(0,14,1,-74)},
+["Right Middle"]={Vector2.new(1,0.5),UDim2.new(1,-14,0.5,0)},
+["Right Top"]={Vector2.new(1,0),UDim2.new(1,-14,0,74)},
+["Right Bottom"]={Vector2.new(1,1),UDim2.new(1,-14,1,-74)},
+["Top Center"]={Vector2.new(0.5,0),UDim2.new(0.5,0,0,14)},
+["Bottom Center"]={Vector2.new(0.5,1),UDim2.new(0.5,0,1,-14)},
+["Center"]={Vector2.new(0.5,0.5),UDim2.new(0.5,0,0.5,0)},
+}
+local ORDER={"Left Middle","Left Top","Left Bottom","Right Middle","Right Top","Right Bottom","Top Center","Bottom Center","Center"}
+local posName=POS[av.KeybindListPosition]and av.KeybindListPosition or"Left Middle"
 
 aw._cleanups=aw._cleanups or{}
 local baseDestroy=aw.Destroy
@@ -24189,8 +24534,8 @@ local hud=Cr.NewRoundFrame(14,"Squircle",{
 Name="GaleKeybinds",
 Size=UDim2.fromOffset(180,0),
 AutomaticSize="Y",
-AnchorPoint=Vector2.new(0,0.5),
-Position=UDim2.new(0,14,0.5,0),
+AnchorPoint=POS[posName][1],
+Position=POS[posName][2],
 Visible=false,
 ZIndex=6,
 Parent=host,
@@ -24232,6 +24577,7 @@ end
 local function Refresh()
 for _,e in ipairs(entries)do
 local on=e.El.Value==true
+e.On=on
 e.Dot.BackgroundColor3=on and accent or Color3.fromRGB(110,120,130)
 e.Name.TextTransparency=on and 0 or 0.45
 e.Chip.Text=listening==e and"..."or KeyText(e.Key)
@@ -24337,7 +24683,30 @@ end
 end
 end)
 
+task.spawn(function()
+while alive do
+task.wait(0.25)
+if hud.Visible then
+for _,e in ipairs(entries)do
+if(e.El.Value==true)~=e.On then
+Refresh()
+break
+end
+end
+end
+end
+end)
+
 aw.KeybindList={
+Positions=ORDER,
+SetPosition=function(_,name)
+local p=POS[name]
+if not p then return end
+posName=name
+hud.AnchorPoint=p[1]
+hud.Position=p[2]
+end,
+GetPosition=function()return posName end,
 SetVisible=function(_,v)
 show=v==true
 Apply()
@@ -24345,7 +24714,10 @@ end,
 IsVisible=function()return show end,
 }
 
-table.insert(aw._cleanups,function()hud:Destroy()end)
+table.insert(aw._cleanups,function()
+alive=false
+hud:Destroy()
+end)
 end)
 Try("esp preview",function()
 local Players=game:GetService"Players"
@@ -24355,7 +24727,7 @@ local W=232
 local white=Color3.new(1,1,1)
 local ORDER={"Box","Name","Health","Tool","Distance","Snapline","HeadDot","Chams"}
 local LABEL={Box="Box",Name="Name",Health="Health bar",Tool="Tool",Distance="Distance",Snapline="Snapline",HeadDot="Head dot",Chams="Chams"}
-local esp={Visible=false,Elements={Box=true,Name=true,Health=true,Tool=true,Distance=true,Snapline=false,HeadDot=false,Chams=false}}
+local esp={Enabled=false,Visible=false,Elements={Box=true,Name=true,Health=true,Tool=true,Distance=true,Snapline=false,HeadDot=false,Chams=false}}
 local panel,vp,cam,clone,list,listOpen
 local parts={}
 local btns={}
@@ -24363,6 +24735,17 @@ local alive=true
 local conns={}
 local tracks={}
 local orig={}
+local ents={}
+local StyleAll=function()end
+local UpdatePill=function()end
+local listeners={}
+if type(av.ESPCallback)=="function"then table.insert(listeners,av.ESPCallback)end
+local function Fire(name,v)
+StyleAll()
+for _,f in ipairs(listeners)do
+task.spawn(pcall,f,name,v)
+end
+end
 local token=0
 
 aw._cleanups=aw._cleanups or{}
@@ -24538,11 +24921,20 @@ Text="ESP Preview",TextSize=14,Position=UDim2.fromOffset(32,14),Size=UDim2.new(0
 BackgroundTransparency=1,TextXAlignment="Left",FontFace=Font_(Enum.FontWeight.Bold),
 ThemeTag={TextColor3="Text"},Parent=panel,
 })
-Nw("TextLabel",{
-Text="Live",TextSize=11,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-16,0,16),Size=UDim2.new(0.4,-16,0,14),
-BackgroundTransparency=1,TextXAlignment="Right",TextColor3=Color3.fromRGB(74,222,128),
-FontFace=Font_(Enum.FontWeight.Medium),Parent=panel,
-})
+local pill=Nw("TextButton",{
+Text="",AutoButtonColor=false,AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-14,0,12),Size=UDim2.fromOffset(44,22),
+BackgroundColor3=Color3.fromRGB(70,76,86),Parent=panel,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+local knob=Nw("Frame",{
+AnchorPoint=Vector2.new(0,0.5),Position=UDim2.new(0,3,0.5,0),Size=UDim2.fromOffset(16,16),
+BackgroundColor3=white,BorderSizePixel=0,Parent=pill,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+UpdatePill=function()
+Tw(pill,0.15,{BackgroundColor3=esp.Enabled and accent or Color3.fromRGB(70,76,86)}):Play()
+Tw(knob,0.15,{Position=esp.Enabled and UDim2.new(0,25,0.5,0)or UDim2.new(0,3,0.5,0)}):Play()
+end
+Cr.AddSignal(pill.MouseButton1Click,function()esp:SetEnabled(not esp.Enabled)end)
+UpdatePill()
 
 local mb=Nw("TextButton",{
 Name="Manage",Text="",AutoButtonColor=false,
@@ -24673,6 +25065,7 @@ Cr.AddSignal(b.MouseButton1Click,function()
 esp.Elements[name]=not esp.Elements[name]
 if name=="Chams"then Tint(esp.Elements.Chams)end
 Layout()
+Fire(name,esp.Elements[name])
 end)
 end
 Cr.AddSignal(mb.MouseButton1Click,function()
@@ -24701,7 +25094,9 @@ end
 
 function esp.SetVisible(_,v)
 v=v==true
+if v==esp.Visible then return end
 esp.Visible=v
+Fire("Visible",v)
 token=token+1
 local my=token
 if v then
@@ -24731,17 +25126,207 @@ if esp.Elements[name]~=nil then
 esp.Elements[name]=v==true
 if name=="Chams"then Tint(esp.Elements.Chams)end
 Layout()
+Fire(name,esp.Elements[name])
 end
 end
+function esp.Get(_,name)
+return esp.Elements[name]==true
+end
+function esp.OnChanged(_,fn)
+if type(fn)~="function"then return end
+table.insert(listeners,fn)
+for k,v in next,esp.Elements do task.spawn(pcall,fn,k,v)end
+end
+
+local RunService=game:GetService"RunService"
+local host=aw.UIElements.Main.Parent.Parent
+local screen,folder,stepConn
+local running=0
+
+local function Kill(e)
+if e.Frame then e.Frame:Destroy()end
+if e.Line then e.Line:Destroy()end
+if e.Cham then e.Cham:Destroy()end
+end
+
+local function Make(p,char)
+local root=char:FindFirstChild"HumanoidRootPart"
+local hum=char:FindFirstChildOfClass"Humanoid"
+if not(root and hum)then return nil end
+local e={P=p,Char=char,Root=root,Hum=hum}
+e.Frame=Nw("Frame",{Name=p.Name,BackgroundTransparency=1,Visible=false,Parent=screen})
+e.Box=Nw("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Parent=e.Frame})
+Corners(e.Box)
+e.Name=Nw("TextLabel",{
+AnchorPoint=Vector2.new(0.5,1),Position=UDim2.new(0.5,0,0,-3),Size=UDim2.fromOffset(140,14),BackgroundTransparency=1,
+Text=p.DisplayName,TextSize=12,TextColor3=white,TextStrokeTransparency=0.4,FontFace=Font_(Enum.FontWeight.Medium),Parent=e.Frame,
+})
+e.Health=Nw("Frame",{
+AnchorPoint=Vector2.new(1,0),Position=UDim2.new(0,-5,0,0),Size=UDim2.new(0,3,1,0),
+BackgroundColor3=Color3.fromRGB(30,36,44),BorderSizePixel=0,Parent=e.Frame,
+},{
+Nw("Frame",{
+Name="Fill",AnchorPoint=Vector2.new(0,1),Position=UDim2.fromScale(0,1),Size=UDim2.fromScale(1,1),
+BackgroundColor3=Color3.fromRGB(80,220,120),BorderSizePixel=0,
+}),
+})
+e.Tool=Nw("TextLabel",{
+AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,1,3),Size=UDim2.fromOffset(140,13),BackgroundTransparency=1,
+Text="",TextSize=11,TextColor3=white,TextStrokeTransparency=0.4,FontFace=Font_(Enum.FontWeight.Medium),Parent=e.Frame,
+})
+e.Dist=Nw("TextLabel",{
+AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,1,16),Size=UDim2.fromOffset(140,13),BackgroundTransparency=1,
+Text="",TextSize=11,TextColor3=Color3.fromRGB(190,205,215),TextStrokeTransparency=0.4,FontFace=Font_(Enum.FontWeight.Medium),Parent=e.Frame,
+})
+e.Head=Nw("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.07),Size=UDim2.fromOffset(7,7),
+BackgroundColor3=Color3.fromRGB(255,90,90),BorderSizePixel=0,Parent=e.Frame,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+e.Line=Nw("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),BackgroundColor3=white,BackgroundTransparency=0.35,BorderSizePixel=0,Visible=false,Parent=screen,
+})
+e.Cham=Nw("Highlight",{
+Adornee=char,FillColor=accent,FillTransparency=0.65,OutlineColor=white,OutlineTransparency=0.2,
+DepthMode=Enum.HighlightDepthMode.AlwaysOnTop,Enabled=esp.Elements.Chams,Parent=folder,
+})
+return e
+end
+
+local function Style(e)
+local el=esp.Elements
+e.Box.Visible=el.Box
+e.Name.Visible=el.Name
+e.Health.Visible=el.Health
+e.Tool.Visible=el.Tool
+e.Dist.Visible=el.Distance
+e.Head.Visible=el.HeadDot
+e.Cham.Enabled=el.Chams
+if not el.Snapline then e.Line.Visible=false end
+end
+StyleAll=function()
+for _,e in next,ents do Style(e)end
+end
+
+local function Text(e)
+local h=e.Hum
+local p=math.clamp(h.Health/math.max(h.MaxHealth,1),0,1)
+local f=e.Health.Fill
+f.Size=UDim2.fromScale(1,p)
+f.BackgroundColor3=Color3.fromRGB(255*(1-p)+80*p,70+150*p,90)
+local t=e.Char:FindFirstChildOfClass"Tool"
+e.Tool.Text=t and t.Name or""
+local c=workspace.CurrentCamera
+e.Dist.Text=c and math.floor((c.CFrame.Position-e.Root.Position).Magnitude).."m"or""
+end
+
+local function Sync()
+local seen={}
+for _,p in ipairs(Players:GetPlayers())do
+if p~=plr then
+seen[p]=true
+local char=p.Character
+local e=ents[p]
+if e and e.Char~=char then
+Kill(e)
+ents[p]=nil
+e=nil
+end
+if not e and char then
+e=Make(p,char)
+ents[p]=e
+if e then Style(e)end
+end
+if e then Text(e)end
+end
+end
+for p,e in next,ents do
+if not seen[p]then
+Kill(e)
+ents[p]=nil
+end
+end
+end
+
+local function Step()
+local c=workspace.CurrentCamera
+if not c then return end
+local vp=c.ViewportSize
+local snap=esp.Elements.Snapline
+for _,e in next,ents do
+local r=e.Root
+if r.Parent and e.Hum.Health>0 then
+local top,on1=c:WorldToViewportPoint(r.Position+Vector3.new(0,3,0))
+local bot,on2=c:WorldToViewportPoint(r.Position-Vector3.new(0,3.2,0))
+if(on1 or on2)and top.Z>0 and bot.Z>0 then
+local h=math.abs(bot.Y-top.Y)
+local w=h*0.55
+e.Frame.Visible=true
+e.Frame.Position=UDim2.fromOffset(math.floor(top.X-w/2),math.floor(math.min(top.Y,bot.Y)))
+e.Frame.Size=UDim2.fromOffset(math.floor(w),math.floor(h))
+if snap then
+local dx,dy=bot.X-vp.X/2,bot.Y-vp.Y
+e.Line.Visible=true
+e.Line.Position=UDim2.fromOffset(vp.X/4+bot.X/2,vp.Y/2+bot.Y/2)
+e.Line.Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy),1)
+e.Line.Rotation=math.deg(math.atan2(dy,dx))
+end
+else
+e.Frame.Visible=false
+e.Line.Visible=false
+end
+else
+e.Frame.Visible=false
+e.Line.Visible=false
+end
+end
+end
+
+function esp.SetEnabled(_,v)
+v=v==true
+if v==esp.Enabled then return end
+esp.Enabled=v
+running=running+1
+local my=running
+if v then
+screen=Nw("ScreenGui",{Name="GaleESPWorld",ResetOnSpawn=false,IgnoreGuiInset=true,DisplayOrder=2147482000,Parent=host})
+folder=Nw("Folder",{Name="GaleESPChams",Parent=host})
+Sync()
+stepConn=RunService.RenderStepped:Connect(Step)
+task.spawn(function()
+while esp.Enabled and running==my and alive do
+task.wait(0.3)
+Sync()
+end
+end)
+else
+if stepConn then
+stepConn:Disconnect()
+stepConn=nil
+end
+ents={}
+if screen then screen:Destroy()screen=nil end
+if folder then folder:Destroy()folder=nil end
+end
+Fire("Enabled",v)
+if aw._PrefSet then aw._PrefSet("ESPWorld",v)end
+UpdatePill()
+end
+
 
 aw.ESP=esp
 
+if av.ESPEnabled==true then
+task.defer(function()esp:SetEnabled(true)end)
+end
 if av.ESPPreview==true then
 task.defer(function()esp:SetVisible(true)end)
 end
 
 table.insert(aw._cleanups,function()
 alive=false
+if stepConn then stepConn:Disconnect()end
+if screen then screen:Destroy()end
+if folder then folder:Destroy()end
 Clear()
 for _,c in ipairs(conns)do c:Disconnect()end
 if panel then panel:Destroy()end
@@ -25029,7 +25614,12 @@ end)
 if ok then avatar.Image=img end
 end)
 local nameL=Lbl(full,"",15,Enum.FontWeight.Bold,0,50,0,130,20)
-local gameL=Lbl(full,game.Name,12,Enum.FontWeight.Medium,0.45,50,21,130,16)
+local gameL=Lbl(full,"",12,Enum.FontWeight.Medium,0.45,50,21,130,16)
+task.spawn(function()
+local ok,info=pcall(function()return game:GetService"MarketplaceService":GetProductInfo(game.PlaceId)end)
+local n=ok and info and info.Name
+if gameL.Parent then gameL.Text=(n and n~="")and n or game.Name end
+end)
 local timeT=Lbl(full,"SESSION",9,Enum.FontWeight.SemiBold,0.5,188,0,64,12,"Right")
 local timeL=Lbl(full,"0s",15,Enum.FontWeight.Bold,0,188,12,64,22,"Right")
 timeL.TextColor3=BLUE
