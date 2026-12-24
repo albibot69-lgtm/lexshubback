@@ -23940,6 +23940,7 @@ local TM=aw.TabModule
 local HttpService=game:GetService"HttpService"
 local Lighting=game:GetService"Lighting"
 local st
+local ready=false
 local tc={}
 local tg={}
 local busy=false
@@ -24303,6 +24304,7 @@ Title="Window transparency",Step=0.05,Value={Min=0,Max=0.9,Default=0.15},Flag=fa
 Callback=function(v)pcall(function()aw:SetBackgroundTransparency(v)end)end,
 }
 
+task.wait()
 local I=TB:Tab{Title="Interface",Icon="layout-dashboard"}
 PT(I,"KeybindList","Keybind list","Show active keybind toggles on screen")
 kbDD=I:Dropdown{
@@ -24343,6 +24345,7 @@ Callback=function(v)aw:SetUIScale(v)end,
 I:Button{Title="Center window",Flag=false,Callback=function()aw:SetToTheCenter()end}
 I:Button{Title="Destroy UI",Color=Color3.fromHex"#ef4444",Flag=false,Callback=function()aw:Destroy()end}
 
+task.wait()
 local T=TB:Tab{Title="Themes",Icon="palette"}
 T:Dropdown{
 Title="Theme",Values=names,Value=Th().Name,Flag=false,
@@ -24380,6 +24383,7 @@ RestoreColors()
 ui:SetTheme(Th().Name)
 end}
 
+task.wait()
 local C=TB:Tab{Title="Configs",Icon="save"}
 if not cm then
 C:Paragraph{Title="Not available",Desc="Needs writefile and a Folder in CreateWindow"}
@@ -24407,6 +24411,7 @@ C:Input{Title="Config code",Placeholder="paste a config code...",Flag=false,Call
 C:Button{Title="Import code",Flag=false,Callback=act.Import}
 Status()
 end
+ready=true
 return st
 end
 
@@ -24485,6 +24490,8 @@ Tw(gicon,0.3,{Rotation=v and 90 or 0},Q,O):Play()
 if v and aw._popClose and aw._popClose.bell then aw._popClose.bell()end
 if v then
 Build()
+while not ready do task.wait()end
+if not open then return end
 local canvas=st.UIElements.ContainerFrameCanvas
 canvas.Parent=holder
 canvas.Position=UDim2.fromOffset(0,0)
@@ -24494,6 +24501,9 @@ panel.Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
 Tw(panel,0.25,{Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY)},Q,O):Play()
 end
 end
+task.delay(1.2,function()
+if not st then Build()end
+end)
 aw._popClose=aw._popClose or{}
 aw._popClose.settings=function()if open then SetOpen(false)end end
 Cr.AddSignal(gear.MouseButton1Click,function()SetOpen(not open)end)
