@@ -12,6 +12,7 @@
     Github: https://github.com/Footagesus/WindUI
     Discord: https://discord.gg/ftgs-development-hub-1300692552005189632
     License: MIT
+    Modified by lexs
 ]]
 
 type ConfigType__DARKLUA_TYPE_a={
@@ -19886,6 +19887,10 @@ end
 end
 local au,av=ar:New(at)
 if kbOn and ak._KB and aq~="Keybind"then pcall(ak._KB,av,at)end
+if(aq=="Toggle"or aq=="ToggleKeybind")and not at.NoTask then
+ak._TG=ak._TG or{}
+table.insert(ak._TG,{El=av,Cfg=at})
+end
 
 if at.Flag and typeof(at.Flag)=="string"then
 if ak.CurrentConfig then
@@ -24356,7 +24361,7 @@ local TB=st:TabBox{Fill=true}
 
 local E=TB:Tab{Title="Effects",Icon="sparkles"}
 local function PT(tab,key,title,desc)
-tg[key]=tab:Toggle{
+tg[key]=tab:Toggle{NoTask=true,
 Title=title,Desc=desc,Value=prefs[key],Flag=false,
 Callback=function(v)Pref.Apply(key,v)end,
 }
@@ -24366,7 +24371,7 @@ PT(E,"Blur","Blur background","Blur the game behind the window")
 PT(E,"ESP","ESP Preview","Character preview panel on the left")
 PT(E,"ESPWorld","ESP in game","Draw ESP on other players with the elements you pick")
 PT(E,"LowGfx","Low graphics","Fewer animations for weak devices")
-E:Toggle{
+E:Toggle{NoTask=true,
 Title="Transparent",Value=aw.Transparent==true,Flag=false,
 Callback=function(v)aw:ToggleTransparency(v)end,
 }
@@ -24385,11 +24390,11 @@ Callback=function(v)
 if aw.KeybindList then aw.KeybindList:SetPosition(v)end
 end,
 }
-I:Toggle{
+I:Toggle{NoTask=true,
 Title="Censor username",Desc="Hide your name in the UI",Value=ui.CensorName==true,Flag=false,
 Callback=function(v)ui:SetCensor(v)end,
 }
-I:Toggle{
+I:Toggle{NoTask=true,
 Title="Lock UI",Desc="Keeps the window in place",Value=ui.UILocked==true,Flag=false,
 Callback=function(v)
 ui.UILocked=v
@@ -24400,7 +24405,7 @@ I:Dropdown{
 Title="Drag style",Values={"Outline","Brackets","Ghost","Frame","Off"},Value=ui.DragStyle or"Outline",Flag=false,
 Callback=function(v)ui.DragStyle=v end,
 }
-I:Toggle{
+I:Toggle{NoTask=true,
 Title="Adaptive size",Desc="Scale the UI to fit the screen",Value=false,Flag=false,
 Callback=function(v)
 local cam=workspace.CurrentCamera
@@ -25554,6 +25559,164 @@ end)
 end)
 end
 end)
+Try("sidebar",function()
+if av.ResizableSidebar==false then return end
+local UIS=game:GetService"UserInputService"
+local RunService=game:GetService"RunService"
+local sc=aw.UIElements.SideBarContainer
+local mb=aw.UIElements.MainBar
+local par=sc and sc.Parent
+if not(sc and mb and par)then return end
+local MIN,MAX,SNAP=56,320,110
+local w=aw.SideBarWidth
+local collapsed=false
+local hidden={}
+local aligned={}
+local glide=0
+local alive=true
+local conns={}
+
+local function Pill()
+return aw.UIElements.Main:FindFirstChild("GaleProfile",true)
+end
+
+local function Hide(l)
+if collapsed and l:IsA"TextLabel"and l.Visible and not hidden[l]then
+hidden[l]=true
+l.Visible=false
+end
+end
+
+local function Center(root,on)
+for _,d in ipairs(root:GetDescendants())do
+if d:IsA"UIListLayout"and d.FillDirection==Enum.FillDirection.Horizontal then
+if on then
+if aligned[d]==nil then aligned[d]=d.HorizontalAlignment end
+d.HorizontalAlignment=Enum.HorizontalAlignment.Center
+elseif aligned[d]~=nil then
+d.HorizontalAlignment=aligned[d]
+aligned[d]=nil
+end
+end
+end
+end
+
+local function Collapse(on)
+if on==collapsed then return end
+collapsed=on
+local p=Pill()
+if on then
+for _,r in ipairs{sc,p}do
+if r then
+for _,d in ipairs(r:GetDescendants())do Hide(d)end
+Center(r,true)
+end
+end
+else
+for l in next,hidden do
+if l.Parent then l.Visible=true end
+end
+hidden={}
+Center(sc,false)
+if p then Center(p,false)end
+end
+end
+
+local handle=Nw("TextButton",{
+Name="GaleSideGrip",Text="",AutoButtonColor=false,BackgroundTransparency=1,
+AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0,w,0,aw.Topbar.Height),
+Size=UDim2.new(0,14,1,-aw.Topbar.Height-aw.UISettingsPad),ZIndex=50,Parent=par,
+})
+local line=Nw("Frame",{
+AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.new(0,2,1,-24),
+BackgroundColor3=a.acc(),BackgroundTransparency=0.92,BorderSizePixel=0,ZIndex=51,Parent=handle,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+
+local function Apply(nw)
+w=nw
+aw.SideBarWidth=nw
+local cs=sc.Size
+sc.Size=UDim2.new(0,nw,cs.Y.Scale,cs.Y.Offset)
+local ms=mb.Size
+mb.Size=UDim2.new(1,-nw,ms.Y.Scale,ms.Y.Offset)
+handle.Position=UDim2.new(0,nw,0,aw.Topbar.Height)
+local p=Pill()
+if p then p.Size=UDim2.new(0,nw-aw.UIPadding,0,40)end
+Collapse(nw<=MIN+24)
+end
+
+local function Glide(target)
+glide=glide+1
+local my=glide
+local from=w
+local t0=os.clock()
+task.spawn(function()
+while alive and glide==my do
+local t=math.min((os.clock()-t0)/0.2,1)
+local k=1-(1-t)^4
+Apply(math.floor(from+(target-from)*k))
+if t>=1 then break end
+RunService.RenderStepped:Wait()
+end
+end)
+end
+
+local dragging,startX,startW,scale,last=false,0,0,1,0
+table.insert(conns,handle.MouseEnter:Connect(function()if not dragging then Tw(line,0.15,{BackgroundTransparency=0.55}):Play()end end))
+table.insert(conns,handle.MouseLeave:Connect(function()if not dragging then Tw(line,0.2,{BackgroundTransparency=0.92}):Play()end end))
+
+table.insert(conns,handle.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+dragging=true
+glide=glide+1
+startX=i.Position.X
+startW=w
+scale=sc.AbsoluteSize.X/math.max(w,1)
+if scale<=0 then scale=1 end
+Tw(line,0.1,{BackgroundTransparency=0.15,Size=UDim2.new(0,3,1,-24)}):Play()
+local ch
+ch=i.Changed:Connect(function()
+if i.UserInputState==Enum.UserInputState.End then
+ch:Disconnect()
+dragging=false
+Tw(line,0.2,{BackgroundTransparency=0.92,Size=UDim2.new(0,2,1,-24)}):Play()
+if w<SNAP and w~=MIN then Glide(MIN)
+elseif w>MAX then Glide(MAX)end
+end
+end)
+end
+end))
+
+table.insert(conns,UIS.InputChanged:Connect(function(i)
+if not dragging then return end
+if i.UserInputType~=Enum.UserInputType.MouseMovement and i.UserInputType~=Enum.UserInputType.Touch then return end
+local now=os.clock()
+if now-last<0.025 then return end
+last=now
+local nw=math.floor(math.clamp(startW+(i.Position.X-startX)/scale,MIN,MAX))
+if nw~=w then Apply(nw)end
+end))
+
+table.insert(conns,sc.DescendantAdded:Connect(function(d)
+if collapsed then task.defer(Hide,d)end
+end))
+
+aw.SetSidebarWidth=function(_,n)
+Glide(math.clamp(tonumber(n)or w,MIN,MAX))
+end
+aw.CollapseSidebar=function(_,on)
+Glide(on~=false and MIN or 200)
+end
+
+if w<=MIN+24 then task.defer(Apply,w)end
+
+aw._cleanups=aw._cleanups or{}
+table.insert(aw._cleanups,function()
+alive=false
+for _,c in ipairs(conns)do c:Disconnect()end
+handle:Destroy()
+end)
+end)
 Try("brand",function()
 if av.Brand==false then return end
 local left=top.Left
@@ -25634,7 +25797,8 @@ local gui=aw.UIElements.Main.Parent
 local ACCENT=a.acc()
 local BLUE=Color3.fromHex"#5b9cff"
 local AMBER=Color3.fromHex"#facc15"
-local EXPANDED=UDim2.fromOffset(300,166)
+local BASEH,ROWH,MAXR=166,18,5
+local EXPANDED=UDim2.fromOffset(300,BASEH)
 local COLLH=36
 local started=os.clock()
 if av.OpenButton==nil then aw.IsOpenButtonEnabled=false end
@@ -25761,7 +25925,21 @@ end
 local playersT=Chip(0,106,126,"")
 local okE,exe=pcall(function()return(identifyexecutor())end)
 Chip(134,106,118,okE and tostring(exe)or"Executor")
-Lbl(full,"Tap to open",10,Enum.FontWeight.Medium,0.55,0,134,252,12,"Center")
+local hintL=Lbl(full,"Tap to open",10,Enum.FontWeight.Medium,0.55,0,134,252,12,"Center")
+local TASKY=134
+local taskHead=Lbl(full,"ACTIVE TASKS",9,Enum.FontWeight.SemiBold,0.5,0,TASKY,160,12)
+local taskCnt=Lbl(full,"",9,Enum.FontWeight.SemiBold,0.5,152,TASKY,100,12,"Right")
+local taskRows={}
+for i=1,MAXR+1 do
+local y=TASKY+16+(i-1)*ROWH
+local r=Lbl(full,"",12,Enum.FontWeight.Medium,0.1,14,y,238,16)
+local dot=Nw("Frame",{
+Parent=full,Position=UDim2.fromOffset(2,y+5),Size=UDim2.fromOffset(6,6),
+BackgroundColor3=Color3.fromRGB(80,220,120),BorderSizePixel=0,Visible=false,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+r.Visible=false
+taskRows[i]={r,dot}
+end
 
 local ring=Cr.NewRoundFrame(18,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageColor3=Color3.new(1,1,1),ImageTransparency=0.72},{
 Nw("UIGradient",{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(0.5,0.7),NumberSequenceKeypoint.new(1,0.35)}}),
@@ -25780,11 +25958,65 @@ Text="",BackgroundTransparency=1,Size=UDim2.fromScale(1,1),ZIndex=620,AutoButton
 
 local expanded=false
 local gen=0
+local function TaskList()
+local list={}
+for _,e in ipairs(aw._TG or{})do
+local el=e.El
+local ok,on=pcall(function()return el.Value==true end)
+if ok and on then
+local fr=el.ElementFrame
+if not fr or fr.Parent then
+table.insert(list,tostring(el.Title or e.Cfg.Title or"Toggle"))
+end
+end
+end
+return list
+end
+local function RefreshTasks()
+local list=TaskList()
+local n=#list
+local rows=math.max(1,math.min(n,MAXR)+(n>MAXR and 1 or 0))
+taskCnt.Text=n>0 and tostring(n)or""
+for i,pr in ipairs(taskRows)do
+local lb,dot=pr[1],pr[2]
+if n==0 then
+lb.Visible=i==1
+dot.Visible=false
+lb.Text="No active toggles"
+lb.TextTransparency=0.55
+lb.Position=UDim2.fromOffset(0,TASKY+16)
+elseif i<=MAXR then
+lb.Visible=list[i]~=nil
+dot.Visible=list[i]~=nil
+lb.Text=list[i]or""
+lb.TextTransparency=0.1
+lb.Position=UDim2.fromOffset(14,TASKY+16+(i-1)*ROWH)
+elseif n>MAXR and i==MAXR+1 then
+lb.Visible=true
+dot.Visible=false
+lb.Text="+"..(n-MAXR).." more"
+lb.TextTransparency=0.5
+lb.Position=UDim2.fromOffset(14,TASKY+16+MAXR*ROWH)
+else
+lb.Visible=false
+dot.Visible=false
+end
+end
+local hy=TASKY+16+rows*ROWH+4
+hintL.Position=UDim2.fromOffset(0,hy)
+local h=hy+34
+if EXPANDED.Y.Offset~=h then
+EXPANDED=UDim2.fromOffset(300,h)
+full.Size=EXPANDED
+if expanded then Tw(root,0.25,{Size=EXPANDED},Q,O):Play()end
+end
+end
 local function Expand(v)
 if v==expanded then return end
 expanded=v
 gen=gen+1
 local my=gen
+if v then RefreshTasks()end
 Tw(root,0.4,{Size=v and EXPANDED or COLLAPSED},Q,O):Play()
 if v then
 full.Visible=true
@@ -25822,6 +26054,7 @@ fpsVal.Text=tostring(fps)
 pingVal.Text=math.floor(ping+0.5).."ms"
 Tw(fpsFill,0.3,{Size=UDim2.fromScale(math.clamp(fps/144,0,1),1)}):Play()
 Tw(pingFill,0.3,{Size=UDim2.fromScale(math.clamp(ping/300,0,1),1)}):Play()
+if expanded then RefreshTasks()end
 playersT.Text=#Players:GetPlayers().."/"..Players.MaxPlayers.." players"
 local s=math.floor(os.clock()-started)
 timeL.Text=s>=3600 and string.format("%dh %02dm",s//3600,s%3600//60)or s>=60 and string.format("%dm %02ds",s//60,s%60)or s.."s"
