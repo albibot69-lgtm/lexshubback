@@ -12,7 +12,6 @@
     Github: https://github.com/Footagesus/WindUI
     Discord: https://discord.gg/ftgs-development-hub-1300692552005189632
     License: MIT
-    Modified by lexs
 ]]
 
 type ConfigType__DARKLUA_TYPE_a={
@@ -512,6 +511,8 @@ TabBackgroundActive="Primary",
 TabBackgroundActiveTransparency=0.18,
 TabText="Text",
 TabTextTransparency=0.3,
+TabTextActive="Text",
+TabIconActive="Icon",
 TabTextTransparencyActive=0,
 TabTitle="Text",
 TabIcon="Icon",
@@ -4060,25 +4061,29 @@ ElementBackgroundTransparency=0,
 
 ["Liquid Glass"]={
 Name="Liquid Glass",
-Accent=Color3.fromHex"#16222e",
-Dialog=Color3.fromHex"#17232f",
+Accent=Color3.fromHex"#1a1a1e",
+Dialog=Color3.fromHex"#18181b",
 Outline=Color3.fromHex"#FFFFFF",
 Text=Color3.fromHex"#FFFFFF",
-Placeholder=Color3.fromHex"#a9bbc8",
-Background=Color3.fromHex"#0e1a26",
+Placeholder=Color3.fromHex"#a3a3ab",
+Background=Color3.fromHex"#0c0c0f",
 Button=Color3.fromHex"#ffffff",
-Icon=Color3.fromHex"#d3e3ee",
-Toggle=Color3.fromHex"#8fd0e4",
-Slider=Color3.fromHex"#8fd0e4",
-Checkbox=Color3.fromHex"#8fd0e4",
+Icon=Color3.fromHex"#d4d4d8",
+Toggle=Color3.fromHex"#c7c7cf",
+Slider=Color3.fromHex"#f4f4f5",
+Checkbox=Color3.fromHex"#e4e4e7",
 PanelBackground=Color3.fromHex"#FFFFFF",
-PanelBackgroundTransparency=0.92,
-SliderIcon=Color3.fromHex"#c5d6e2",
-Primary=Color3.fromHex"#8fd0e4",
+PanelBackgroundTransparency=0.95,
+SliderIcon=Color3.fromHex"#d4d4d8",
+Primary=Color3.fromHex"#f4f4f5",
 LabelBackground=Color3.fromHex"#FFFFFF",
 LabelBackgroundTransparency=0.9,
 ElementBackground=Color3.fromHex"#FFFFFF",
-ElementBackgroundTransparency=0.9,
+ElementBackgroundTransparency=0.92,
+TabBackgroundActive=Color3.fromHex"#FFFFFF",
+TabBackgroundActiveTransparency=0.04,
+TabTextActive=Color3.fromHex"#121216",
+TabIconActive=Color3.fromHex"#121216",
 },
 
 Light={
@@ -20622,10 +20627,12 @@ ImageTransparency="TabBorderTransparency",
 end
 ak.SetThemeTag(as.UIElements.Main.Frame.TextLabel,{
 TextTransparency="TabTextTransparency",
+TextColor3="TabTitle",
 },0.15)
 if as.UIElements.Icon and not as.IconColor then
 ak.SetThemeTag(as.UIElements.Icon.ImageLabel,{
 ImageTransparency="TabIconTransparency",
+ImageColor3="TabIcon",
 },0.15)
 end
 as.Selected=false
@@ -20642,10 +20649,12 @@ ImageTransparency="TabBorderTransparencyActive",
 end
 ak.SetThemeTag(ao.Tabs[aq].UIElements.Main.Frame.TextLabel,{
 TextTransparency="TabTextTransparencyActive",
+TextColor3="TabTextActive",
 },0.15)
 if ao.Tabs[aq].UIElements.Icon and not ao.Tabs[aq].IconColor then
 ak.SetThemeTag(ao.Tabs[aq].UIElements.Icon.ImageLabel,{
 ImageTransparency="TabIconTransparencyActive",
+ImageColor3="TabIconActive",
 },0.15)
 end
 ao.Tabs[aq].Selected=true
@@ -23923,7 +23932,7 @@ function ui.SetBackgroundOpacity(self,v)
 img.ImageTransparency=1-math.clamp(tonumber(v)or 0,0,1)
 end
 if type(av.BackgroundImage)=="string"then ui:SetBackground(av.BackgroundImage)end
-if av.Glow~=false then
+if av.Glow==true then
 Nw("Frame",{
 Name="GaleGlow",Size=UDim2.fromScale(1,1),BackgroundColor3=a.acc(),
 BorderSizePixel=0,ZIndex=2,Active=false,Parent=holder,
@@ -24105,7 +24114,7 @@ end)
 task.delay(0.15,function()ApplyFx()end)
 if prefs.ESP then task.defer(function()Pref.Apply("ESP",true)end)end
 
-local function Th()return ui.Themes[(ui.Theme and ui.Theme.Name)or"Cyan"]end
+local function Th()return ui.Themes[(ui.Theme and ui.Theme.Name)or"Liquid Glass"]end
 local function Hex(c)return"#"..c:ToHex():upper()end
 local function Notify(t,c)pcall(function()ui:Notify{Title=t,Content=c,Duration=3}end)end
 local glassOn=false
@@ -25441,7 +25450,7 @@ Try("profile",function()
 if av.UISettings==false then return end
 local Players=game:GetService"Players"
 local plr=Players.LocalPlayer
-local accent=ui.Themes[(ui.Theme and ui.Theme.Name)or"Cyan"].Primary or Color3.fromHex"#3aa6bd"
+local accent=ui.Themes[(ui.Theme and ui.Theme.Name)or"Liquid Glass"].Primary or Color3.fromHex"#3aa6bd"
 local info=ui.KeyInfo or{}
 local Gx=a.load'gx'
 
@@ -26454,7 +26463,7 @@ aa.Themes=a.load'v'(aa,as)
 
 as.Themes=aa.Themes
 
-aa:SetTheme"Cyan"
+aa:SetTheme"Liquid Glass"
 aa:SetLanguage(as.Language)
 
 function aa.CreateWindow(az,aA)
@@ -26482,7 +26491,7 @@ end
 
 local b=true
 
-local d=aa.Themes[aA.Theme or"Cyan"]
+local d=aa.Themes[aA.Theme or"Liquid Glass"]
 
 
 as.SetTheme(d)
