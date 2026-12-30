@@ -524,6 +524,9 @@ TabBorder="White",
 
 ElementBackground="Text",
 ElementBackgroundTransparency=0.93,
+ElementBorderTransparency=1,
+WindowBorderTransparency=1,
+GlassPanelTransparency=0,
 ElementBackgroundHover=b:AddColor("ElementBackground","#ffffff",0.1),
 ElementTitle="Text",
 ElementDesc="Text",
@@ -2877,12 +2880,7 @@ ImageTransparency=af.."BackgroundTransparency",
 },
 ZIndex=9999,
 },{
-
-
-
-
-
-
+aa.NewRoundFrame(aj.UICorner,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageTransparency=ag and ag.Transparent and 0.86 or 1,ThemeTag={ImageColor3="Text"},ZIndex=10000}),
 aj.UIElements.Main,
 
 
@@ -2918,7 +2916,7 @@ aj.UIElements.MainContainer.Visible=true
 if not ae then
 ac(aj.UIElements.FullScreen,0.1,{BackgroundTransparency=0.65}):Play()
 end
-ac(aj.UIElements.MainContainer,0.1,{ImageTransparency=0}):Play()
+ac(aj.UIElements.MainContainer,0.1,{ImageTransparency=(ag and ag.Transparent and ah and tonumber(ah.TransparencyValue))or 0}):Play()
 
 
 task.spawn(function()
@@ -4061,21 +4059,21 @@ ElementBackgroundTransparency=0,
 
 ["Liquid Glass"]={
 Name="Liquid Glass",
-Accent=Color3.fromHex"#1a1a1e",
-Dialog=Color3.fromHex"#18181b",
+Accent=Color3.fromHex"#232327",
+Dialog=Color3.fromHex"#202024",
 Outline=Color3.fromHex"#FFFFFF",
 Text=Color3.fromHex"#FFFFFF",
 Placeholder=Color3.fromHex"#a3a3ab",
-Background=Color3.fromHex"#0c0c0f",
-Button=Color3.fromHex"#ffffff",
+Background=Color3.fromHex"#1c1c20",
+Button=Color3.fromHex"#4a4a52",
 Icon=Color3.fromHex"#d4d4d8",
-Toggle=Color3.fromHex"#c7c7cf",
+Toggle=Color3.fromHex"#7a7a86",
 Slider=Color3.fromHex"#f4f4f5",
-Checkbox=Color3.fromHex"#e4e4e7",
+Checkbox=Color3.fromHex"#8b8b96",
 PanelBackground=Color3.fromHex"#FFFFFF",
 PanelBackgroundTransparency=0.95,
 SliderIcon=Color3.fromHex"#d4d4d8",
-Primary=Color3.fromHex"#f4f4f5",
+Primary=Color3.fromHex"#a1a1aa",
 LabelBackground=Color3.fromHex"#FFFFFF",
 LabelBackgroundTransparency=0.9,
 ElementBackground=Color3.fromHex"#FFFFFF",
@@ -4084,6 +4082,9 @@ TabBackgroundActive=Color3.fromHex"#FFFFFF",
 TabBackgroundActiveTransparency=0.04,
 TabTextActive=Color3.fromHex"#121216",
 TabIconActive=Color3.fromHex"#121216",
+ElementBorderTransparency=0.86,
+WindowBorderTransparency=0.78,
+GlassPanelTransparency=0.3,
 },
 
 Light={
@@ -6124,6 +6125,7 @@ ImageColor3=ah.Color and(typeof(ah.Color)=="string"and Color3.fromHex(
 aa.Colors[ah.Color]
 )or typeof(ah.Color)=="Color3"and ah.Color)or nil,
 },{
+ac(ah.UICorner,"SquircleOutline",{Name="GlassOutline",Size=UDim2.new(1,ah.UIPadding*2,1,ah.UIPadding*2),Position=UDim2.fromOffset(-ah.UIPadding,-ah.UIPadding),ThemeTag={ImageColor3="Text",ImageTransparency="ElementBorderTransparency"}}),
 ah.UIElements.Container,
 au,
 ab("UIPadding",{
@@ -12071,7 +12073,8 @@ function D.New(_,cfg)
 local win=cfg.Window
 local ui=cfg.WindUI
 local folder=win.Folder
-local accent=cfg.Color or a.acc()
+local glassTheme=ui.Theme and ui.Theme.Name=="Liquid Glass"
+local accent=glassTheme and Color3.fromRGB(228,228,232)or cfg.Color or a.acc()
 local plr=Players.LocalPlayer
 local corner=win.ElementConfig.UICorner
 local pad=14
@@ -12725,6 +12728,7 @@ local on=j==i
 t.Page.Visible=on
 Tween(t.Fill,0.2,{ImageTransparency=on and 0.12 or 1}):Play()
 Tween(t.Label,0.2,{TextTransparency=on and 0 or 0.4}):Play()
+Creator.SetThemeTag(t.Label,{TextColor3=on and"TabTextActive"or"Text"},0.2)
 end
 el.Selected=i
 end
@@ -12752,7 +12756,7 @@ ThemeTag={ImageColor3="Text"},
 local fill=Creator.NewRoundFrame(99,"Squircle",{
 Size=UDim2.fromScale(1,1),
 ImageTransparency=1,
-ThemeTag={ImageColor3="Primary"},
+ThemeTag={ImageColor3="TabBackgroundActive"},
 })
 local label=New("TextLabel",{
 Text=tcfg.Title or("Tab "..idx),
@@ -19087,6 +19091,24 @@ av="https://cdn.discordapp.com/avatars/"..tostring(id).."/"..av..".png?size=128"
 end
 info.Avatar=av
 info.Id=id
+info.Tag=pick(body,"discord_tag","discordTag")
+local rl=body.roles
+if type(rl)=="table"then
+info.Roles={}
+for _,r in ipairs(rl)do
+if type(r)=="string"then
+table.insert(info.Roles,{Name=r})
+elseif type(r)=="table"and type(r.name or r.Name)=="string"then
+local c
+local hx=r.color or r.Color
+if type(hx)=="string"then
+local ok,v=pcall(Color3.fromHex,hx)
+if ok then c=v end
+end
+table.insert(info.Roles,{Name=r.name or r.Name,Color=c})
+end
+end
+end
 if type(cfg.Tier)=="function"then
 pcall(function()local r=cfg.Tier(body)if r then info.Tier=r end end)
 end
@@ -19617,7 +19639,7 @@ New("UISizeConstraint",{MaxSize=Vector2.new(460,math.huge)}),
 scale,
 })
 Creator.NewRoundFrame(20,"Squircle",{
-Parent=panel,Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Dialog"},
+Parent=panel,Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 })
 Creator.NewRoundFrame(20,"SquircleOutline",{
 Parent=panel,Size=UDim2.fromScale(1,1),ImageTransparency=0.8,ThemeTag={ImageColor3="Primary"},
@@ -23827,10 +23849,9 @@ Size=UDim2.new(0,340,0.88,-panelY),
 AnchorPoint=Vector2.new(1,0),
 Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY),
 Visible=false,ZIndex=9991,Parent=main,
-ThemeTag={ImageColor3="Dialog"},
+ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 },{
 Nw("UISizeConstraint",{MaxSize=Vector2.new(340,540)}),
-Nw("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.new(1,1,1),Color3.fromRGB(210,220,232))}),
 Cr.NewRoundFrame(18,"SquircleOutline",{
 Size=UDim2.fromScale(1,1),ImageTransparency=0.8,ThemeTag={ImageColor3="Primary"},
 }),
@@ -23854,7 +23875,7 @@ open=v
 catcher.Visible=v
 panel.Visible=v
 if v then
-if aw._popClose and aw._popClose.settings then aw._popClose.settings()end
+if aw._popClose then for k,f in next,aw._popClose do if k~="bell"then pcall(f)end end end
 unread=0
 Badge()
 panel.Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
@@ -23932,6 +23953,7 @@ function ui.SetBackgroundOpacity(self,v)
 img.ImageTransparency=1-math.clamp(tonumber(v)or 0,0,1)
 end
 if type(av.BackgroundImage)=="string"then ui:SetBackground(av.BackgroundImage)end
+Nw("Frame",{Name="GaleRim",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=4,Active=false,Parent=holder},{Cr.NewRoundFrame(aw.UICorner,"SquircleOutline",{Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Text",ImageTransparency="WindowBorderTransparency"}})})
 if av.Glow==true then
 Nw("Frame",{
 Name="GaleGlow",Size=UDim2.fromScale(1,1),BackgroundColor3=a.acc(),
@@ -24121,7 +24143,7 @@ local glassOn=false
 local function Glass(name)
 if name=="Liquid Glass"then
 glassOn=true
-pcall(function()aw:SetBackgroundTransparency(0.3)end)
+pcall(function()aw:SetBackgroundTransparency(0.4)end)
 elseif glassOn then
 glassOn=false
 pcall(function()aw:ToggleTransparency(false)end)
@@ -24535,10 +24557,9 @@ Size=UDim2.new(0,380,0.88,-panelY),
 AnchorPoint=Vector2.new(1,0),
 Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY),
 Visible=false,ZIndex=9991,Parent=main,
-ThemeTag={ImageColor3="Dialog"},
+ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 },{
 Nw("UISizeConstraint",{MaxSize=Vector2.new(380,540)}),
-Nw("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.new(1,1,1),Color3.fromRGB(210,220,232))}),
 Cr.NewRoundFrame(18,"SquircleOutline",{
 Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Primary"},ImageTransparency=0.8,
 }),
@@ -24572,7 +24593,7 @@ catcher.Visible=v
 panel.Visible=v
 Tw(gbg,0.18,{ImageTransparency=v and 0.85 or 1}):Play()
 Tw(gicon,0.3,{Rotation=v and 90 or 0},Q,O):Play()
-if v and aw._popClose and aw._popClose.bell then aw._popClose.bell()end
+if v and aw._popClose then for k,f in next,aw._popClose do if k~="settings"then pcall(f)end end end
 if v then
 Build()
 while not ready do task.wait()end
@@ -24634,8 +24655,7 @@ Position=POS[posName][2],
 Visible=false,
 ZIndex=6,
 Parent=host,
-ThemeTag={ImageColor3="Dialog"},
-ImageTransparency=0.1,
+ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 },{
 (Cr.NewRoundFrame(14,"SquircleOutline",{
 Size=UDim2.fromScale(1,1),ImageColor3=accent,ImageTransparency=0.75,
@@ -25004,7 +25024,7 @@ Position=UDim2.new(0,-(W+12),0,0),
 Visible=false,
 ZIndex=4,
 Parent=main,
-ThemeTag={ImageColor3="Dialog"},
+ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 })
 Nw("UIStroke",{Color=white,Transparency=0.9,Thickness=1,ApplyStrokeMode="Border",Parent=panel})
 Nw("Frame",{
@@ -25546,12 +25566,185 @@ Cr.AddSignal(pill.MouseLeave,function()
 Tw(base,0.15,{ImageTransparency=0.95}):Play()
 Tw(ring,0.2,{ImageTransparency=1}):Play()
 end)
-Cr.AddSignal(pill.MouseButton1Click,function()
-local cn=source=="Discord"and info.Name or plr.Name
-if cn and setclipboard then
-pcall(setclipboard,cn)
-pcall(function()ui:Notify{Title="Copied",Content=cn,Duration=2}end)
+local card
+local cardOpen=false
+local tickId=0
+local catcher
+local timeV,expV,tierV,nameC,tagC,avC,rolesBox,bannerF
+local function Left()
+if info.Lifetime then return"Lifetime"end
+if not info.Expires then return"Unknown"end
+local l=info.Expires-os.time()
+if l<=0 then return"Expired"end
+local d,h,m,sec=l//86400,l%86400//3600,l%3600//60,l%60
+if d>0 then return string.format("%dd %dh %dm",d,h,m)end
+return string.format("%dh %02dm %02ds",h,m,sec)
 end
+local function Row(parent,order,label)
+local r=Nw("Frame",{LayoutOrder=order,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Parent=parent})
+Nw("TextLabel",{
+Parent=r,Size=UDim2.new(0.4,0,1,0),BackgroundTransparency=1,Text=label,TextSize=12,TextTransparency=0.45,
+TextXAlignment="Left",FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+return Nw("TextLabel",{
+Parent=r,AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(0.6,0,1,0),BackgroundTransparency=1,
+Text="",TextSize=12,TextXAlignment="Right",TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
+})
+end
+local function Head(parent,order,text)
+return Nw("TextLabel",{
+Parent=parent,LayoutOrder=order,Size=UDim2.new(1,0,0,14),BackgroundTransparency=1,Text=text,TextSize=10,TextTransparency=0.5,
+TextXAlignment="Left",FontFace=Font_(Enum.FontWeight.Bold),ThemeTag={TextColor3="Text"},
+})
+end
+local function Chip(parent,order,text,color)
+local c=Nw("Frame",{LayoutOrder=order,AutomaticSize="X",Size=UDim2.fromOffset(0,24),BackgroundTransparency=1,Parent=parent})
+Cr.NewRoundFrame(12,"Squircle",{Parent=c,Size=UDim2.fromScale(1,1),ImageTransparency=0.88,ThemeTag={ImageColor3="Text"}})
+Cr.NewRoundFrame(12,"SquircleOutline",{Parent=c,Size=UDim2.fromScale(1,1),ImageTransparency=0.8,ThemeTag={ImageColor3="Text"}})
+Nw("Frame",{
+Parent=c,Size=UDim2.fromOffset(8,8),Position=UDim2.new(0,9,0.5,0),AnchorPoint=Vector2.new(0,0.5),
+BackgroundColor3=color or Color3.fromRGB(190,190,198),BorderSizePixel=0,
+},{Nw("UICorner",{CornerRadius=UDim.new(1,0)})})
+Nw("TextLabel",{
+Parent=c,AutomaticSize="X",Size=UDim2.new(0,0,1,0),BackgroundTransparency=1,Text=text,TextSize=12,
+FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+},{Nw("UIPadding",{PaddingLeft=UDim.new(0,24),PaddingRight=UDim.new(0,10)})})
+return c
+end
+
+local function Refresh()
+local dc=source=="Discord"and info.Name~=nil
+local censor=ui.CensorName==true
+local n=dc and info.Name or plr.DisplayName
+nameC.Text=censor and ui:CensorText(n)or n
+local tag=dc and(info.Tag or"")or plr.Name
+tagC.Text=tag~=""and("@"..(censor and ui:CensorText(tag)or tag))or""
+avC.Image=avatar.Image
+avC.ImageTransparency=censor and 1 or 0
+local first=info.Roles and info.Roles[1]
+bannerF.BackgroundColor3=first and first.Color or Color3.fromRGB(70,70,80)
+for _,c in ipairs(rolesBox:GetChildren())do
+if c:IsA"Frame"then c:Destroy()end
+end
+if info.Roles and#info.Roles>0 then
+for i,r in ipairs(info.Roles)do Chip(rolesBox,i,r.Name,r.Color)end
+else
+Chip(rolesBox,1,tostring(info.Tier or"Premium"),nil)
+end
+tierV.Text=tostring(info.Tier or"Premium")
+expV.Text=info.Lifetime and"Never"or info.Expires and os.date("%d %b %Y, %H:%M",info.Expires)or"Unknown"
+timeV.Text=Left()
+end
+
+local function BuildCard()
+if card then return end
+catcher=Nw("TextButton",{
+Name="GaleProfileCatcher",Text="",AutoButtonColor=false,BackgroundTransparency=1,
+Position=UDim2.fromOffset(0,aw.Topbar.Height),Size=UDim2.new(1,0,1,-aw.Topbar.Height),ZIndex=9980,Visible=false,Parent=main,
+})
+card=Cr.NewRoundFrame(18,"Squircle",{
+Name="GaleProfileCard",AnchorPoint=Vector2.new(0,1),AutomaticSize="Y",Size=UDim2.fromOffset(300,0),
+Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2)),Visible=false,ZIndex=9991,Parent=main,
+ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
+},{
+Cr.NewRoundFrame(18,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageTransparency=0.82,ThemeTag={ImageColor3="Text"}}),
+Nw("UIScale",{Name="Sc",Scale=0.96}),
+})
+local body=Nw("Frame",{Parent=card,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1},{
+Nw("UIPadding",{PaddingTop=UDim.new(0,10),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),PaddingBottom=UDim.new(0,12)}),
+Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,8)}),
+})
+local hd=Nw("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,100),BackgroundTransparency=1,Parent=body})
+bannerF=Nw("Frame",{Size=UDim2.new(1,0,0,64),BackgroundColor3=Color3.fromRGB(70,70,80),BackgroundTransparency=0.35,BorderSizePixel=0,Parent=hd},{
+Nw("UICorner",{CornerRadius=UDim.new(0,12)}),
+})
+avC=Nw("ImageLabel",{
+Position=UDim2.fromOffset(12,32),Size=UDim2.fromOffset(64,64),BackgroundColor3=Color3.fromRGB(40,40,46),ScaleType="Crop",ZIndex=3,Parent=hd,
+},{
+Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
+Nw("UIStroke",{Color=Color3.fromRGB(26,26,30),Thickness=4}),
+})
+Nw("Frame",{
+Position=UDim2.fromOffset(60,80),Size=UDim2.fromOffset(16,16),BackgroundColor3=Color3.fromRGB(74,222,128),ZIndex=4,Parent=hd,
+},{
+Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
+Nw("UIStroke",{Color=Color3.fromRGB(26,26,30),Thickness=3}),
+})
+local nm=Nw("Frame",{LayoutOrder=2,Size=UDim2.new(1,0,0,40),BackgroundTransparency=1,Parent=body},{
+Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,1)}),
+Nw("UIPadding",{PaddingLeft=UDim.new(0,4)}),
+})
+nameC=Nw("TextLabel",{
+LayoutOrder=1,Parent=nm,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Text="",TextSize=18,TextXAlignment="Left",
+TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.Bold),ThemeTag={TextColor3="Text"},
+})
+tagC=Nw("TextLabel",{
+LayoutOrder=2,Parent=nm,Size=UDim2.new(1,0,0,15),BackgroundTransparency=1,Text="",TextSize=12,TextTransparency=0.45,
+TextXAlignment="Left",TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+local sec1=Nw("Frame",{LayoutOrder=3,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
+Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,6)}),
+Nw("UIPadding",{PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)}),
+})
+Head(sec1,1,"ROLES")
+rolesBox=Nw("Frame",{LayoutOrder=2,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=sec1},{
+Nw("UIListLayout",{FillDirection="Horizontal",Wraps=true,SortOrder="LayoutOrder",Padding=UDim.new(0,6)}),
+})
+local sec2=Nw("Frame",{LayoutOrder=4,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
+Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,2)}),
+Nw("UIPadding",{PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)}),
+})
+Head(sec2,1,"KEY")
+tierV=Row(sec2,2,"Plan")
+expV=Row(sec2,3,"Expires")
+timeV=Row(sec2,4,"Time left")
+timeV.TextColor3=Color3.fromRGB(110,231,160)
+Cr.AddSignal(catcher.MouseButton1Click,function()
+if aw._popClose and aw._popClose.profile then aw._popClose.profile()end
+end)
+end
+
+local function SetCard(v)
+if v==cardOpen then return end
+cardOpen=v
+tickId=tickId+1
+local my=tickId
+BuildCard()
+if v then
+if aw._popClose then
+for k,f in next,aw._popClose do if k~="profile"then pcall(f)end end
+end
+Refresh()
+catcher.Visible=true
+card.Visible=true
+card.Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2)+8)
+card.Sc.Scale=0.96
+Tw(card,0.25,{Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2))},Q,O):Play()
+Tw(card.Sc,0.25,{Scale=1},Q,O):Play()
+task.spawn(function()
+while cardOpen and tickId==my and card.Parent do
+timeV.Text=Left()
+task.wait(1)
+end
+end)
+else
+catcher.Visible=false
+Tw(card.Sc,0.15,{Scale=0.96}):Play()
+task.delay(0.12,function()
+if tickId==my then card.Visible=false end
+end)
+end
+end
+
+aw._popClose=aw._popClose or{}
+aw._popClose.profile=function()SetCard(false)end
+aw.ToggleProfileCard=function(_,v)SetCard(v==nil and not cardOpen or v==true)end
+Cr.AddSignal(pill.MouseButton1Click,function()
+SetCard(not cardOpen)
+end)
+table.insert(aw._cleanups or{},function()
+if card then card:Destroy()end
+if catcher then catcher:Destroy()end
 end)
 
 if ui.KeyInfo and not ui._keyShown then
