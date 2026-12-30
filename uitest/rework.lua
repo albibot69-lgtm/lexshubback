@@ -527,6 +527,7 @@ ElementBackgroundTransparency=0.93,
 ElementBorderTransparency=1,
 WindowBorderTransparency=1,
 GlassPanelTransparency=0,
+NotificationBackgroundTransparency=0.05,
 ElementBackgroundHover=b:AddColor("ElementBackground","#ffffff",0.1),
 ElementTitle="Text",
 ElementDesc="Text",
@@ -1851,9 +1852,9 @@ Size=UDim2.new(1,0,0,0),
 Position=UDim2.new(2,0,1,0),
 AnchorPoint=Vector2.new(0,1),
 AutomaticSize="Y",
-ImageTransparency=0.05,
 ThemeTag={
 ImageColor3="Notification",
+ImageTransparency="NotificationBackgroundTransparency",
 },
 
 },{
@@ -4085,6 +4086,7 @@ TabIconActive=Color3.fromHex"#121216",
 ElementBorderTransparency=0.86,
 WindowBorderTransparency=0.78,
 GlassPanelTransparency=0.3,
+NotificationBackgroundTransparency=0.35,
 },
 
 Light={
@@ -19092,6 +19094,18 @@ end
 info.Avatar=av
 info.Id=id
 info.Tag=pick(body,"discord_tag","discordTag")
+info.Banner=pick(body,"banner_url","bannerUrl","banner")
+if type(info.Banner)=="string"and not info.Banner:find"^http"then info.Banner=nil end
+local ac=tonumber(body.accent or body.accent_color)
+if ac then info.Accent=Color3.fromRGB(ac//65536%256,ac//256%256,ac%256)end
+if type(body.avatar_sheet)=="string"then
+info.Sheet={
+Url=body.avatar_sheet,
+Frames=tonumber(body.avatar_frames)or 1,
+Cols=tonumber(body.avatar_cols)or 4,
+Ms=tonumber(body.avatar_ms)or 80,
+}
+end
 local rl=body.roles
 if type(rl)=="table"then
 info.Roles={}
@@ -19260,7 +19274,7 @@ Parent=f,Size=UDim2.new(0.5,0,1,0),BackgroundTransparency=1,Text=tostring(label)
 TextXAlignment="Left",TextTruncate="AtEnd",FontFace=Font.new(Creator.Font,semi),ThemeTag={TextColor3="Text"},
 })
 local v=New("TextLabel",{
-Parent=f,AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(0.5,0,1,0),
+Name="GaleNoTr",Parent=f,AnchorPoint=Vector2.new(1,0),Position=UDim2.fromScale(1,0),Size=UDim2.new(0.5,0,1,0),
 BackgroundTransparency=1,Text=tostring(value),TextSize=13,TextXAlignment="Right",TextTruncate="AtEnd",
 FontFace=Font.new(Creator.Font,semi),ThemeTag=not color and{TextColor3="Text"}or nil,TextColor3=color,
 })
@@ -19397,7 +19411,7 @@ text=tostring(text==nil and""or text)
 if not color and not header and col.Colors then color=col.Colors[text]end
 if not color and not header and cfg.Colors and cfg.Colors[col.Title]then color=cfg.Colors[col.Title][text]end
 return New("TextLabel",{
-Parent=parent,LayoutOrder=i,Size=UDim2.new(col.Width/total,0,1,0),BackgroundTransparency=1,Text=text,
+Name=header and"Cell"or"GaleNoTr",Parent=parent,LayoutOrder=i,Size=UDim2.new(col.Width/total,0,1,0),BackgroundTransparency=1,Text=text,
 TextSize=header and 12 or 13,TextXAlignment="Left",TextTruncate="AtEnd",
 TextTransparency=header and 0.45 or 0,
 FontFace=Font.new(Creator.Font,header and Enum.FontWeight.Medium or semi),
@@ -19848,6 +19862,717 @@ return self
 end
 
 return S
+end
+
+function a.i18n()
+local HttpService=game:GetService"HttpService"
+local Players=game:GetService"Players"
+local M={}
+local LIST={
+{"auto","Auto (system)"},
+{"en","English"},
+{"id","Indonesia"},
+{"ms","Melayu"},
+{"es","Español"},
+{"pt","Português"},
+{"fr","Français"},
+{"de","Deutsch"},
+{"ru","Русский"},
+{"tr","Türkçe"},
+{"vi","Tiếng Việt"},
+{"ja","日本語"},
+{"ko","한국어"},
+{"zh-CN","中文"},
+}
+M.List=LIST
+local DICT={
+id={
+["Auto (system)"]="Otomatis (sistem)",
+["Search"]="Cari",
+["Search..."]="Cari...",
+["Search tabs and options"]="Cari tab dan opsi",
+["No results"]="Tidak ada hasil",
+["No results found"]="Hasil tidak ditemukan",
+["Are you sure?"]="Apakah kamu yakin?",
+["This will close and destroy the window. You will not be able to open it again."]="Ini akan menutup dan menghapus window. Kamu tidak bisa membukanya lagi.",
+["Cancel"]="Batal",
+["Yes, close"]="Ya, tutup",
+["Apply"]="Terapkan",
+["Submit"]="Kirim",
+["Error"]="Error",
+["Clear"]="Hapus",
+["Close"]="Tutup",
+["Confirm"]="Konfirmasi",
+["OK"]="OK",
+["Yes"]="Ya",
+["No"]="Tidak",
+["Notifications"]="Notifikasi",
+["No notifications"]="Tidak ada notifikasi",
+["Key System"]="Sistem Key",
+["Paste your key here"]="Tempel key kamu di sini",
+["Get a key"]="Dapatkan key",
+["Invalid key."]="Key tidak valid.",
+["Key valid"]="Key valid",
+["Keyless Access!"]="Akses tanpa key!",
+["This tab is Empty"]="Tab ini kosong",
+["Key link copied to clipboard."]="Link key disalin ke clipboard.",
+["Select Service"]="Pilih Layanan",
+["Locked"]="Terkunci",
+["Current FPS"]="FPS saat ini",
+["Performance"]="Performa",
+["Select"]="Pilih",
+["Selected"]="Dipilih",
+["Loading..."]="Memuat...",
+["Key accepted"]="Key diterima",
+["Plan"]="Paket",
+["Time left"]="Sisa waktu",
+["Never"]="Tidak pernah",
+["Lifetime"]="Seumur hidup",
+["Expired"]="Kedaluwarsa",
+["Expires"]="Kedaluwarsa",
+["Unknown"]="Tidak diketahui",
+["PLAYING ON ROBLOX"]="BERMAIN DI ROBLOX",
+["ROLES"]="ROLE",
+["KEY"]="KEY",
+["Roblox"]="Roblox",
+["UI Settings"]="Pengaturan UI",
+["Effects"]="Efek",
+["Interface"]="Antarmuka",
+["Themes"]="Tema",
+["Configs"]="Konfigurasi",
+["Theme"]="Tema",
+["Config"]="Konfigurasi",
+["Dim"]="Redupkan",
+["Dim background"]="Redupkan latar",
+["Darken the game behind the window"]="Gelapkan game di belakang window",
+["Blur"]="Blur",
+["Blur background"]="Blur latar",
+["Blur the game behind the window"]="Buramkan game di belakang window",
+["ESP Preview"]="Pratinjau ESP",
+["Character preview panel on the left"]="Panel pratinjau karakter di sebelah kiri",
+["ESP in game"]="ESP di game",
+["Draw ESP on other players with the elements you pick"]="Gambar ESP pada pemain lain sesuai elemen yang dipilih",
+["Low graphics"]="Grafik rendah",
+["Fewer animations for weak devices"]="Animasi lebih sedikit untuk perangkat lemah",
+["Transparent"]="Transparan",
+["Window transparency"]="Transparansi window",
+["Background opacity"]="Opasitas latar",
+["Keybind list"]="Daftar keybind",
+["Show active keybind toggles on screen"]="Tampilkan toggle keybind yang aktif di layar",
+["Keybind list position"]="Posisi daftar keybind",
+["Top Left"]="Kiri Atas",
+["Top Center"]="Tengah Atas",
+["Top Right"]="Kanan Atas",
+["Left Middle"]="Kiri Tengah",
+["Right Middle"]="Kanan Tengah",
+["Left Bottom"]="Kiri Bawah",
+["Bottom Center"]="Tengah Bawah",
+["Right Bottom"]="Kanan Bawah",
+["Bottom Left"]="Kiri Bawah",
+["Bottom Right"]="Kanan Bawah",
+["Left Top"]="Kiri Atas",
+["Right Top"]="Kanan Atas",
+["Censor username"]="Sensor username",
+["Hide your name in the UI"]="Sembunyikan namamu di UI",
+["Lock UI"]="Kunci UI",
+["Keeps the window in place"]="Menjaga window tetap di tempat",
+["Drag style"]="Gaya geser",
+["Adaptive size"]="Ukuran adaptif",
+["UI scale"]="Skala UI",
+["Scale the UI to fit the screen"]="Sesuaikan skala UI dengan layar",
+["Center window"]="Tengahkan window",
+["Destroy UI"]="Hapus UI",
+["Language"]="Bahasa",
+["Auto-translate custom text"]="Terjemah otomatis teks kustom",
+["Translate texts that are not in the built-in dictionary"]="Terjemahkan teks yang tidak ada di kamus bawaan",
+["Accent"]="Aksen",
+["Background"]="Latar",
+["Outline"]="Garis tepi",
+["Muted"]="Redup",
+["Muted text"]="Teks redup",
+["Surface"]="Permukaan",
+["Status"]="Status",
+["Holder"]="Holder",
+["Checkbox"]="Kotak centang",
+["Slider"]="Slider",
+["Brackets"]="Kurung",
+["Ghost"]="Hantu",
+["Lighting"]="Pencahayaan",
+["Reset colors"]="Reset warna",
+["Features back to defaults"]="Fitur kembali ke bawaan",
+["Reset"]="Reset",
+["Image id (rbxassetid)"]="ID gambar (rbxassetid)",
+["image id"]="id gambar",
+["Config name"]="Nama konfigurasi",
+["config name"]="nama konfigurasi",
+["Config code"]="Kode konfigurasi",
+["paste a config code..."]="tempel kode konfigurasi...",
+["Save"]="Simpan",
+["Load"]="Muat",
+["Create"]="Buat",
+["Delete"]="Hapus",
+["Rename"]="Ganti nama",
+["Import"]="Impor",
+["Import code"]="Impor kode",
+["Copy code"]="Salin kode",
+["Autoload"]="Muat otomatis",
+["Set autoload"]="Atur muat otomatis",
+["Clear autoload"]="Hapus muat otomatis",
+["Pick a config"]="Pilih konfigurasi",
+["Pick or type a config name"]="Pilih atau ketik nama konfigurasi",
+["Pick a config and type the new name"]="Pilih konfigurasi dan ketik nama baru",
+["Type a config name first"]="Ketik nama konfigurasi dulu",
+["Save it first"]="Simpan dulu",
+["Config saved"]="Konfigurasi disimpan",
+["Config loaded"]="Konfigurasi dimuat",
+["Config created"]="Konfigurasi dibuat",
+["Config deleted"]="Konfigurasi dihapus",
+["Config renamed"]="Konfigurasi diganti nama",
+["Config applied"]="Konfigurasi diterapkan",
+["Config not found"]="Konfigurasi tidak ditemukan",
+["Config code copied"]="Kode konfigurasi disalin",
+["Imported"]="Diimpor",
+["Invalid code"]="Kode tidak valid",
+["Cleared"]="Dihapus",
+["Not available"]="Tidak tersedia",
+["Not supported here"]="Tidak didukung di sini",
+["Off"]="Mati",
+["On"]="Nyala",
+["Needs writefile and a Folder in CreateWindow"]="Butuh writefile dan Folder di CreateWindow",
+["setclipboard not available"]="setclipboard tidak tersedia",
+["loaded: none   |   autoload: none"]="dimuat: tidak ada   |   muat otomatis: tidak ada",
+["loaded: "]="dimuat: ",
+["   |   autoload: "]="   |   muat otomatis: ",
+["Copied"]="Disalin",
+["Link copied"]="Link disalin",
+["Copy Link"]="Salin Link",
+["Job ID copied"]="ID Job disalin",
+["Dashboard"]="Dasbor",
+["Stats"]="Statistik",
+["Server list"]="Daftar server",
+["Join Server"]="Gabung Server",
+["Rejoin"]="Gabung Ulang",
+["Hop"]="Pindah",
+["Job ID"]="ID Job",
+["Place ID"]="ID Place",
+["Players"]="Pemain",
+["Executor"]="Executor",
+["Total time"]="Total waktu",
+["Discord"]="Discord",
+["Discord invite"]="Undangan Discord",
+["Opened in Discord"]="Dibuka di Discord",
+["Accept the invite in your Discord app"]="Terima undangan di aplikasi Discord kamu",
+["Could not fetch servers"]="Gagal mengambil server",
+["Could not join the server"]="Gagal bergabung ke server",
+["No other server found"]="Server lain tidak ditemukan",
+["Teleport failed"]="Teleport gagal",
+["Lowest"]="Terendah",
+["Owner"]="Pemilik",
+["King"]="King",
+["Verified"]="Terverifikasi",
+["Premium"]="Premium",
+["GOOD MORNING"]="SELAMAT PAGI",
+["GOOD AFTERNOON"]="SELAMAT SIANG",
+["GOOD EVENING"]="SELAMAT SORE",
+["GOOD NIGHT"]="SELAMAT MALAM",
+["SESSION"]="SESI",
+["PING"]="PING",
+["PLAYERS"]="PEMAIN",
+["EXECUTIONS"]="EKSEKUSI",
+["●  - online   ·   - members"]="●  - online   ·   - anggota",
+["ACTIVE TASKS"]="TUGAS AKTIF",
+["No active toggles"]="Tidak ada toggle aktif",
+["Tap to open"]="Ketuk untuk membuka",
+["+0 more"]="+0 lagi",
+["Manage Elements"]="Kelola Elemen",
+["Box"]="Kotak",
+["Name"]="Nama",
+["Health"]="Darah",
+["Health bar"]="Bar darah",
+["Tool"]="Alat",
+["Distance"]="Jarak",
+["Snapline"]="Garis arah",
+["Head dot"]="Titik kepala",
+["Chams"]="Chams",
+["Unarmed"]="Tanpa senjata",
+["ESP Color"]="Warna ESP",
+["Enabled"]="Aktif",
+["Visible"]="Terlihat",
+["Previous"]="Sebelumnya",
+["Next"]="Berikutnya",
+["‹  Previous"]="‹  Sebelumnya",
+["Next  ›"]="Berikutnya  ›",
+["No data"]="Tidak ada data",
+["Empty"]="Kosong",
+["Page 0 / 0  ·  0 rows"]="Halaman 0 / 0  ·  0 baris",
+["0h 00m played  ·  session 0h 00m"]="0j 00m dimainkan  ·  sesi 0j 00m",
+["↑ ↓ move     Enter open     Esc close"]="↑ ↓ pindah     Enter buka     Esc tutup",
+["Tab"]="Tab",
+["Section"]="Bagian",
+["Element"]="Elemen",
+["Settings"]="Pengaturan",
+["Home"]="Beranda",
+["Info"]="Info",
+["Information"]="Informasi",
+["Hide"]="Sembunyikan",
+["Show"]="Tampilkan",
+["Enable"]="Aktifkan",
+["Disable"]="Nonaktifkan",
+["Start"]="Mulai",
+["Stop"]="Berhenti",
+["Refresh"]="Segarkan",
+["Update"]="Perbarui",
+["Copy"]="Salin",
+["Paste"]="Tempel",
+["Open"]="Buka",
+["Back"]="Kembali",
+["Done"]="Selesai",
+["Continue"]="Lanjut",
+["Add"]="Tambah",
+["Remove"]="Hapus",
+["Edit"]="Ubah",
+["Reset to default"]="Kembalikan ke bawaan",
+["Success"]="Berhasil",
+["Warning"]="Peringatan",
+["Failed"]="Gagal",
+["Info message"]="Pesan info",
+["Welcome back"]="Selamat datang kembali",
+["Settings saved"]="Pengaturan disimpan",
+},
+}
+local state={code="en",lang="en",auto=true,attached=false,offline=0,sent=0}
+local cache={}
+local inst=setmetatable({},{__mode="k"})
+local roots={}
+local rootConns={}
+local pending={}
+local queue={}
+local queued={}
+local listeners={}
+local skip={}
+local folder="GaleUI"
+local saveAt=0
+local fileOk=writefile~=nil and readfile~=nil and isfile~=nil
+
+for _,l in ipairs(LIST)do
+if l[1]~="auto"then skip[l[2]]=true end
+end
+
+function M.SkipAdd(s)
+if type(s)=="string"and s~=""then skip[s]=true end
+end
+
+function M.System()
+local id
+pcall(function()id=Players.LocalPlayer.LocaleId end)
+if type(id)~="string"or id==""then
+pcall(function()id=game:GetService"LocalizationService".RobloxLocaleId end)
+end
+id=tostring(id or"en"):lower()
+local p=id:match"^(%a+)"or"en"
+if p=="zh"then return"zh-CN"end
+for _,l in ipairs(LIST)do
+if l[1]==p then return p end
+end
+return"en"
+end
+
+function M.Code()return state.code end
+function M.Lang()return state.lang end
+function M.OnChange(fn)table.insert(listeners,fn)end
+function M.SetAuto(v)
+state.auto=v~=false
+if state.auto and state.lang~="en"then M.Refresh()end
+end
+function M.GetAuto()return state.auto end
+function M.Add(code,t)
+DICT[code]=DICT[code]or{}
+for k,v in next,t do DICT[code][k]=v end
+if state.lang==code then M.Refresh()end
+end
+
+local function Dir()
+if not fileOk then return nil end
+pcall(function()
+if makefolder and isfolder and not isfolder(folder)then makefolder(folder)end
+end)
+return folder
+end
+
+local function LoadCache(lang)
+if cache[lang]then return end
+cache[lang]={}
+local d=Dir()
+if not d then return end
+local p=d.."/lang_"..lang..".json"
+pcall(function()
+if isfile(p)then
+local t=HttpService:JSONDecode(readfile(p))
+if type(t)=="table"then cache[lang]=t end
+end
+end)
+end
+
+local function SaveCache()
+local lang=state.lang
+local c=cache[lang]
+if not c or not fileOk then return end
+local my=os.clock()
+saveAt=my
+task.delay(2,function()
+if saveAt~=my then return end
+local d=Dir()
+if not d then return end
+pcall(function()writefile(d.."/lang_"..lang..".json",HttpService:JSONEncode(c))end)
+end)
+end
+
+local function SavePref()
+local d=Dir()
+if not d then return end
+pcall(function()writefile(d.."/language.txt",state.code..(state.auto and""or"|noauto"))end)
+end
+
+function M.LoadPref()
+local d=Dir()
+if not d then return nil end
+local ok,r=pcall(function()
+local p=d.."/language.txt"
+if isfile(p)then return readfile(p)end
+end)
+if ok and type(r)=="string"and r~=""then
+local code,flag=r:match"^([^|]+)|?(.*)$"
+return code,flag~="noauto"
+end
+return nil
+end
+
+local function Template(core)
+local nums={}
+local tpl=core:gsub("%d+",function(n)
+nums[#nums+1]=n
+return"0"
+end)
+return tpl,nums
+end
+
+local function Fill(t,nums)
+if#nums==0 then return t end
+local n=0
+t:gsub("0",function()n=n+1 end)
+if n~=#nums then return nil end
+local i=0
+return(t:gsub("0",function()
+i=i+1
+return nums[i]
+end))
+end
+
+local function PlayerName(core)
+if Players:FindFirstChild(core)then return true end
+for _,p in ipairs(Players:GetPlayers())do
+if p.DisplayName==core then return true end
+end
+return false
+end
+
+local function Online(core,tpl)
+if#core>110 or#core<3 then return false end
+if not core:find"%a%a%a"then return false end
+if not core:find"%l"then return false end
+if core:find"://"or core:find"rbx"or core:find"%l%u"or core:find"[_{}\\]"then return false end
+if tpl:match"^%u+$"and#tpl<=5 then return false end
+return true
+end
+
+local function Lookup(core)
+local lang=state.lang
+if lang=="en"then return nil end
+local d=DICT[lang]
+if d and d[core]then return d[core]end
+local tpl,nums=Template(core)
+if d and d[tpl]then
+local r=Fill(d[tpl],nums)
+if r then return r end
+end
+local c=cache[lang]
+if c and c[tpl]then
+local r=Fill(c[tpl],nums)
+if r then return r end
+return nil
+end
+return nil,tpl
+end
+
+local function Queue(tpl,o)
+if not state.auto or state.offline>=3 or state.sent>=600 then return end
+if skip[tpl]then return end
+local p=pending[tpl]
+if not p then
+p=setmetatable({},{__mode="k"})
+pending[tpl]=p
+end
+p[o]=true
+if not queued[tpl]then
+queued[tpl]=true
+table.insert(queue,tpl)
+end
+end
+
+local function Translate(s,o)
+if state.lang=="en"then return nil end
+if type(s)~="string"or s==""then return nil end
+if#s>200 or s:find"<"or not s:find"%a"then return nil end
+if o.Name=="GaleNoTr"or o:GetAttribute"NoTr"then return nil end
+local pre,core,post=s:match"^(%s*)(.-)(%s*)$"
+if core==""or skip[core]then return nil end
+local t,tpl=Lookup(core)
+if t then return pre..t..post end
+if tpl and state.auto and Online(core,tpl)and not PlayerName(core)then
+Queue(tpl,o)
+end
+return nil
+end
+
+local function SetText(o,info)
+local out=Translate(info.o,o)
+if out and out~=info.o then
+info.t=out
+if o.Text~=out then o.Text=out end
+else
+info.t=nil
+if o.Text~=info.o then o.Text=info.o end
+end
+end
+
+local function SetHolder(o,info)
+local out=Translate(info.po,o)
+if out and out~=info.po then
+info.pt=out
+if o.PlaceholderText~=out then o.PlaceholderText=out end
+else
+info.pt=nil
+if o.PlaceholderText~=info.po then o.PlaceholderText=info.po end
+end
+end
+
+local function Track(o)
+if inst[o]then return end
+local text=o:IsA"TextLabel"or o:IsA"TextButton"
+local box=o:IsA"TextBox"
+if not(text or box)then return end
+local info={c={}}
+inst[o]=info
+table.insert(info.c,o.Destroying:Connect(function()inst[o]=nil end))
+if text then
+info.o=o.Text
+SetText(o,info)
+table.insert(info.c,o:GetPropertyChangedSignal"Text":Connect(function()
+local cur=o.Text
+if cur==info.t then return end
+info.o=cur
+SetText(o,info)
+end))
+end
+if box then
+info.po=o.PlaceholderText
+SetHolder(o,info)
+table.insert(info.c,o:GetPropertyChangedSignal"PlaceholderText":Connect(function()
+local cur=o.PlaceholderText
+if cur==info.pt then return end
+info.po=cur
+SetHolder(o,info)
+end))
+end
+end
+
+local function Detach()
+for o,info in next,inst do
+for _,c in ipairs(info.c)do c:Disconnect()end
+pcall(function()
+if info.t and o.Text==info.t then o.Text=info.o end
+if info.pt and o.PlaceholderText==info.pt then o.PlaceholderText=info.po end
+end)
+end
+table.clear(inst)
+for _,c in ipairs(rootConns)do c:Disconnect()end
+table.clear(rootConns)
+state.attached=false
+end
+
+local function Attach()
+if state.attached then return end
+state.attached=true
+for _,r in ipairs(roots)do
+if r and r.Parent then
+table.insert(rootConns,r.DescendantAdded:Connect(function(d)
+if state.lang~="en"then Track(d)end
+end))
+for _,d in ipairs(r:GetDescendants())do Track(d)end
+end
+end
+end
+
+function M.Refresh()
+for o,info in next,inst do
+pcall(function()
+if info.o~=nil then
+if o.Text~=info.t then info.o=o.Text end
+SetText(o,info)
+end
+if info.po~=nil then
+if o.PlaceholderText~=info.pt then info.po=o.PlaceholderText end
+SetHolder(o,info)
+end
+end)
+end
+end
+
+local function Fire()
+for _,f in ipairs(listeners)do pcall(f,state.code,state.lang)end
+end
+
+function M.AddRoot(r)
+if r then
+table.insert(roots,r)
+if state.attached then
+table.insert(rootConns,r.DescendantAdded:Connect(function(d)
+if state.lang~="en"then Track(d)end
+end))
+for _,d in ipairs(r:GetDescendants())do Track(d)end
+end
+end
+end
+
+function M.Set(code,noSave)
+code=code or"en"
+local eff=code=="auto"and M.System()or code
+local ok=false
+for _,l in ipairs(LIST)do
+if l[1]==code then ok=true end
+end
+if not ok then return end
+state.code=code
+if eff==state.lang then
+if not noSave then SavePref()end
+Fire()
+return
+end
+state.lang=eff
+table.clear(pending)
+table.clear(queue)
+table.clear(queued)
+if eff=="en"then
+Detach()
+else
+LoadCache(eff)
+if state.attached then M.Refresh()else Attach()end
+end
+if not noSave then SavePref()end
+Fire()
+end
+
+local function Http(url)
+local ok,r=pcall(function()return game:HttpGet(url)end)
+if ok and type(r)=="string"and#r>0 then return r end
+local req=(syn and syn.request)or(http and http.request)or http_request or request
+if req then
+local ok2,res=pcall(req,{Url=url,Method="GET"})
+if ok2 and type(res)=="table"and type(res.Body)=="string"and#res.Body>0 and(res.StatusCode==nil or res.StatusCode==200)then
+return res.Body
+end
+end
+return nil
+end
+
+local function Fetch(lang,batch)
+local q=table.concat(batch,"\n")
+local url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl="..lang.."&q="..HttpService:UrlEncode(q)
+local body=Http(url)
+if not body then return nil end
+local ok,d=pcall(function()return HttpService:JSONDecode(body)end)
+if not ok or type(d)~="table"or type(d[1])~="table"then return nil end
+local parts={}
+for _,seg in ipairs(d[1])do
+if type(seg)=="table"and type(seg[1])=="string"then parts[#parts+1]=seg[1]end
+end
+local full=table.concat(parts)
+local out={}
+for line in(full.."\n"):gmatch"(.-)\n"do
+out[#out+1]=(line:gsub("\r",""))
+end
+if#out~=#batch then return nil end
+return out
+end
+
+task.spawn(function()
+while not state.dead do
+task.wait(0.4)
+if state.lang~="en"and state.auto and#queue>0 and state.offline<3 then
+local lang=state.lang
+local batch={}
+local size=0
+while#queue>0 and size<600 and#batch<12 do
+local tpl=table.remove(queue,1)
+batch[#batch+1]=tpl
+size=size+#tpl+1
+end
+local out=Fetch(lang,batch)
+if state.lang~=lang then
+for _,t in ipairs(batch)do queued[t]=nil end
+elseif out then
+state.offline=0
+state.sent=state.sent+#batch
+LoadCache(lang)
+for i,tpl in ipairs(batch)do
+local r=out[i]
+if r==nil or r==""then r=tpl end
+cache[lang][tpl]=r
+queued[tpl]=nil
+local p=pending[tpl]
+pending[tpl]=nil
+if p then
+for o in next,p do
+local info=inst[o]
+if info and info.o and o.Parent then pcall(SetText,o,info)end
+end
+end
+end
+SaveCache()
+else
+state.offline=state.offline+1
+for _,tpl in ipairs(batch)do
+if#batch==1 then
+LoadCache(lang)
+cache[lang][tpl]=tpl
+queued[tpl]=nil
+else
+table.insert(queue,tpl)
+end
+end
+if state.offline>=3 then
+task.delay(90,function()state.offline=0 end)
+end
+end
+end
+end
+end)
+
+function M.Stop()
+state.dead=true
+Detach()
+end
+
+function M.T(s)
+if type(s)~="string"then return s end
+local pre,core,post=s:match"^(%s*)(.-)(%s*)$"
+if core==""then return s end
+local t=Lookup(core)
+if t then return pre..t..post end
+return s
+end
+
+return M
 end
 
 function a._()
@@ -23878,8 +24603,12 @@ if v then
 if aw._popClose then for k,f in next,aw._popClose do if k~="bell"then pcall(f)end end end
 unread=0
 Badge()
-panel.Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
-Tw(panel,0.25,{Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY)},Q,O):Play()
+local cam=workspace.CurrentCamera
+local out=cam~=nil and cam.ViewportSize.X-(main.AbsolutePosition.X+main.AbsoluteSize.X)>=340+16
+panel.AnchorPoint=out and Vector2.new(0,0)or Vector2.new(1,0)
+panel.Size=out and UDim2.new(0,340,0.88,0)or UDim2.new(0,340,0.88,-panelY)
+panel.Position=out and UDim2.new(1,0,0,0)or UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
+Tw(panel,0.25,{Position=out and UDim2.new(1,12,0,0)or UDim2.new(1,-(aw.UIPadding/2),0,panelY)},Q,O):Play()
 end
 end
 aw._popClose=aw._popClose or{}
@@ -24040,6 +24769,32 @@ end
 end
 end
 end)
+Try("language",function()
+local Players=game:GetService"Players"
+local L=a.load'i18n'
+for _,r in ipairs{ui.ScreenGui,ui.NotificationGui,ui.DropdownGui,ui.TooltipGui}do L.AddRoot(r)end
+L.SkipAdd(av.Title)
+L.SkipAdd(av.Author)
+L.SkipAdd(game.Name)
+pcall(function()
+L.SkipAdd(Players.LocalPlayer.Name)
+L.SkipAdd(Players.LocalPlayer.DisplayName)
+end)
+for n in next,ui.Themes do L.SkipAdd(n)end
+if type(ui.KeyInfo)=="table"then
+L.SkipAdd(ui.KeyInfo.Name)
+L.SkipAdd(ui.KeyInfo.Tag)
+end
+local saved,auto=L.LoadPref()
+L.SetAuto(av.AutoTranslate~=false and auto~=false)
+L.Set(av.Language or saved or"en",true)
+aw.SetLanguage=function(_,c)L.Set(c)end
+aw.GetLanguage=function()return L.Code()end
+ui.SetLanguage=aw.SetLanguage
+ui.AddTranslations=function(_,code,t)L.Add(code,t)end
+aw._cleanups=aw._cleanups or{}
+table.insert(aw._cleanups,function()L.Stop()end)
+end)
 Try("ui settings",function()
 aw.AutoFlag=av.AutoFlag~=false
 if av.UISettings==false then return end
@@ -24060,6 +24815,13 @@ Text={"Text"},
 Muted={"Placeholder","Icon"},
 }
 local kbDD
+local langDD
+local LG=a.load'i18n'
+local codeByName,nameByCode={},{}
+for _,l in ipairs(LG.List)do
+codeByName[l[2]]=l[1]
+nameByCode[l[1]]=l[2]
+end
 local prefs={Dim=true,Blur=false,ESP=av.ESPPreview==true,KeybindList=av.KeybindList~=false,LowGfx=false,ESPWorld=av.ESPEnabled==true}
 local Pref={}
 
@@ -24141,6 +24903,7 @@ local function Hex(c)return"#"..c:ToHex():upper()end
 local function Notify(t,c)pcall(function()ui:Notify{Title=t,Content=c,Duration=3}end)end
 local glassOn=false
 local function Glass(name)
+task.defer(function()if aw._Retint then pcall(aw._Retint)end end)
 if name=="Liquid Glass"then
 glassOn=true
 pcall(function()aw:SetBackgroundTransparency(0.4)end)
@@ -24174,7 +24937,7 @@ end
 tc={}
 end
 local function ThemeState()
-local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil,KBPos=aw.KeybindList and aw.KeybindList:GetPosition()or nil,ESPEl=aw.ESP and aw.ESP.Elements or nil}
+local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil,KBPos=aw.KeybindList and aw.KeybindList:GetPosition()or nil,ESPEl=aw.ESP and aw.ESP.Elements or nil,Lang=LG.Code()}
 for k,v in next,prefs do t.Prefs[k]=v end
 for k,c in next,tc do t[k]=Hex(c)end
 return t
@@ -24200,6 +24963,10 @@ end
 if aw._KBApply then aw._KBApply(t.Keys)end
 if type(t.ESPEl)=="table"and aw.ESP then
 for k,v in next,t.ESPEl do aw.ESP:Set(k,v)end
+end
+if t.Lang and nameByCode[t.Lang]then
+LG.Set(t.Lang)
+if langDD then pcall(function()langDD:Select(nameByCode[t.Lang])end)end
 end
 if t.KBPos and kbDD then
 pcall(function()kbDD:Select(t.KBPos)end)
@@ -24421,6 +25188,19 @@ Callback=function(v)
 if aw.KeybindList then aw.KeybindList:SetPosition(v)end
 end,
 }
+local langNames={}
+for _,l in ipairs(LG.List)do table.insert(langNames,l[2])end
+langDD=I:Dropdown{
+Title="Language",Values=langNames,Value=nameByCode[LG.Code()]or"English",Flag=false,
+Callback=function(v)
+local c=codeByName[v]
+if c and c~=LG.Code()then LG.Set(c)end
+end,
+}
+I:Toggle{NoTask=true,
+Title="Auto-translate custom text",Desc="Translate texts that are not in the built-in dictionary",Value=LG.GetAuto(),Flag=false,
+Callback=function(v)LG.SetAuto(v)end,
+}
 I:Toggle{NoTask=true,
 Title="Censor username",Desc="Hide your name in the UI",Value=ui.CensorName==true,Flag=false,
 Callback=function(v)ui:SetCensor(v)end,
@@ -24603,8 +25383,12 @@ canvas.Parent=holder
 canvas.Position=UDim2.fromOffset(0,0)
 canvas.Size=UDim2.fromScale(1,1)
 canvas.Visible=true
-panel.Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
-Tw(panel,0.25,{Position=UDim2.new(1,-(aw.UIPadding/2),0,panelY)},Q,O):Play()
+local cam=workspace.CurrentCamera
+local out=cam~=nil and cam.ViewportSize.X-(main.AbsolutePosition.X+main.AbsoluteSize.X)>=380+16
+panel.AnchorPoint=out and Vector2.new(0,0)or Vector2.new(1,0)
+panel.Size=out and UDim2.new(0,380,0.88,0)or UDim2.new(0,380,0.88,-panelY)
+panel.Position=out and UDim2.new(1,0,0,0)or UDim2.new(1,-(aw.UIPadding/2),0,panelY-10)
+Tw(panel,0.25,{Position=out and UDim2.new(1,12,0,0)or UDim2.new(1,-(aw.UIPadding/2),0,panelY)},Q,O):Play()
 end
 end
 task.delay(1.2,function()
@@ -25488,7 +26272,7 @@ Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
 Nw("UIStroke",{Color=accent,Thickness=1.5,Transparency=0.3}),
 })
 local nameL=Nw("TextLabel",{
-LayoutOrder=1,Size=UDim2.new(1,0,0,16),BackgroundTransparency=1,TextXAlignment="Left",TextTruncate="AtEnd",
+Name="GaleNoTr",LayoutOrder=1,Size=UDim2.new(1,0,0,16),BackgroundTransparency=1,TextXAlignment="Left",TextTruncate="AtEnd",
 Text="",TextSize=13,FontFace=Font_(Enum.FontWeight.SemiBold),ThemeTag={TextColor3="Text"},
 })
 local subL=Nw("TextLabel",{
@@ -25525,10 +26309,45 @@ subL.Text=dc and("Premium"..(info.Lifetime and"  ·  Lifetime"or""))or("@"..(cen
 avatar.ImageTransparency=censor and 1 or 0
 end
 local imgs={}
+local sheetImg
+local toks={}
+local function Animate(label,alive)
+local sh=info.Sheet
+if not sh then return end
+if sheetImg==nil then sheetImg=Gx.Get(sh.Url,aw.Folder)or false end
+if not sheetImg then return end
+local tok={}
+toks[label]=tok
+label.Image=sheetImg
+label.ImageRectSize=Vector2.new(64,64)
+task.spawn(function()
+local i=0
+while toks[label]==tok and label.Parent and alive()do
+label.ImageRectOffset=Vector2.new((i%sh.Cols)*64,(i//sh.Cols)*64)
+i=(i+1)%math.max(sh.Frames,1)
+task.wait(sh.Ms/1000)
+end
+end)
+end
+local function Still(label,img)
+toks[label]=nil
+label.ImageRectSize=Vector2.zero
+label.ImageRectOffset=Vector2.zero
+label.Image=img or""
+end
+local function PillAnim()
+if source=="Discord"and info.Sheet then
+Animate(avatar,function()return pill.Visible and aw.UIElements.Main.Visible end)
+end
+end
 local function Avatar()
 local dc=source=="Discord"and info.Avatar~=nil
 local key=dc and"d"or"r"
-if imgs[key]then avatar.Image=imgs[key]return end
+if imgs[key]then
+Still(avatar,imgs[key])
+PillAnim()
+return
+end
 task.spawn(function()
 local img
 if dc then img=Gx.Get(info.Avatar,aw.Folder)end
@@ -25539,7 +26358,10 @@ end)
 if ok then img=res end
 end
 if img then imgs[key]=img end
-if img and avatar.Parent and((source=="Discord"and info.Avatar~=nil)==dc)then avatar.Image=img end
+if img and avatar.Parent and((source=="Discord"and info.Avatar~=nil)==dc)then
+Still(avatar,img)
+PillAnim()
+end
 end)
 end
 Fill()
@@ -25566,11 +26388,56 @@ Cr.AddSignal(pill.MouseLeave,function()
 Tw(base,0.15,{ImageTransparency=0.95}):Play()
 Tw(ring,0.2,{ImageTransparency=1}):Play()
 end)
+local actName,actTime,actIcon
+local HttpService=game:GetService"HttpService"
+local Act={Name=game.Name,Base=0,Start=os.time()}
+local pkey=tostring(game.PlaceId)
+local pfile="GaleUI/playtime.json"
+local function Fmt(sec)
+sec=math.max(0,math.floor(sec))
+return string.format("%dh %02dm",sec//3600,sec%3600//60)
+end
+pcall(function()
+if isfile and readfile and isfile(pfile)then
+local d=HttpService:JSONDecode(readfile(pfile))
+Act.Base=tonumber(d[pkey])or 0
+end
+end)
+task.spawn(function()
+local ok,i=pcall(function()return game:GetService"MarketplaceService":GetProductInfo(game.PlaceId)end)
+if ok and i and i.Name then Act.Name=i.Name end
+if actName then actName.Text=Act.Name end
+end)
+local function SavePlay()
+pcall(function()
+if not(writefile and makefolder and isfolder)then return end
+if not isfolder"GaleUI"then makefolder"GaleUI"end
+local d={}
+if isfile and readfile and isfile(pfile)then
+local okr,r=pcall(function()return HttpService:JSONDecode(readfile(pfile))end)
+if okr and type(r)=="table"then d=r end
+end
+d[pkey]=Act.Base+(os.time()-Act.Start)
+writefile(pfile,HttpService:JSONEncode(d))
+end)
+end
+task.spawn(function()
+while pill.Parent do
+task.wait(60)
+SavePlay()
+end
+end)
+local function ActText()
+if not actTime then return end
+local sess=os.time()-Act.Start
+actTime.Text=Fmt(Act.Base+sess).." played  ·  session "..Fmt(sess)
+actName.Text=Act.Name
+end
 local card
 local cardOpen=false
 local tickId=0
 local catcher
-local timeV,expV,tierV,nameC,tagC,avC,rolesBox,bannerF
+local timeV,expV,tierV,nameC,tagC,avC,rolesBox,bannerF,bannerImg
 local function Left()
 if info.Lifetime then return"Lifetime"end
 if not info.Expires then return"Unknown"end
@@ -25619,10 +26486,21 @@ local n=dc and info.Name or plr.DisplayName
 nameC.Text=censor and ui:CensorText(n)or n
 local tag=dc and(info.Tag or"")or plr.Name
 tagC.Text=tag~=""and("@"..(censor and ui:CensorText(tag)or tag))or""
-avC.Image=avatar.Image
+Still(avC,imgs[dc and"d"or"r"])
 avC.ImageTransparency=censor and 1 or 0
+if dc and info.Sheet then Animate(avC,function()return cardOpen end)end
 local first=info.Roles and info.Roles[1]
-bannerF.BackgroundColor3=first and first.Color or Color3.fromRGB(70,70,80)
+bannerF.BackgroundColor3=info.Accent or first and first.Color or Color3.fromRGB(70,70,80)
+bannerImg.ImageTransparency=1
+if dc and info.Banner then
+task.spawn(function()
+local img=Gx.Get(info.Banner,aw.Folder)
+if img and bannerImg.Parent then
+bannerImg.Image=img
+Tw(bannerImg,0.3,{ImageTransparency=0}):Play()
+end
+end)
+end
 for _,c in ipairs(rolesBox:GetChildren())do
 if c:IsA"Frame"then c:Destroy()end
 end
@@ -25634,6 +26512,7 @@ end
 tierV.Text=tostring(info.Tier or"Premium")
 expV.Text=info.Lifetime and"Never"or info.Expires and os.date("%d %b %Y, %H:%M",info.Expires)or"Unknown"
 timeV.Text=Left()
+ActText()
 end
 
 local function BuildCard()
@@ -25644,7 +26523,7 @@ Position=UDim2.fromOffset(0,aw.Topbar.Height),Size=UDim2.new(1,0,1,-aw.Topbar.He
 })
 card=Cr.NewRoundFrame(18,"Squircle",{
 Name="GaleProfileCard",AnchorPoint=Vector2.new(0,1),AutomaticSize="Y",Size=UDim2.fromOffset(300,0),
-Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2)),Visible=false,ZIndex=9991,Parent=main,
+Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2+46)),Visible=false,ZIndex=9991,Parent=main,
 ThemeTag={ImageColor3="Dialog",ImageTransparency="GlassPanelTransparency"},
 },{
 Cr.NewRoundFrame(18,"SquircleOutline",{Size=UDim2.fromScale(1,1),ImageTransparency=0.82,ThemeTag={ImageColor3="Text"}}),
@@ -25654,18 +26533,21 @@ local body=Nw("Frame",{Parent=card,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),Bac
 Nw("UIPadding",{PaddingTop=UDim.new(0,10),PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,10),PaddingBottom=UDim.new(0,12)}),
 Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,8)}),
 })
-local hd=Nw("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,100),BackgroundTransparency=1,Parent=body})
-bannerF=Nw("Frame",{Size=UDim2.new(1,0,0,64),BackgroundColor3=Color3.fromRGB(70,70,80),BackgroundTransparency=0.35,BorderSizePixel=0,Parent=hd},{
+local hd=Nw("Frame",{LayoutOrder=1,Size=UDim2.new(1,0,0,104),BackgroundTransparency=1,Parent=body})
+bannerF=Nw("Frame",{Size=UDim2.new(1,0,0,72),BackgroundColor3=Color3.fromRGB(70,70,80),BackgroundTransparency=0.35,BorderSizePixel=0,Parent=hd},{
 Nw("UICorner",{CornerRadius=UDim.new(0,12)}),
 })
+bannerImg=Nw("ImageLabel",{
+Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ImageTransparency=1,ScaleType="Crop",Parent=bannerF,
+},{Nw("UICorner",{CornerRadius=UDim.new(0,12)})})
 avC=Nw("ImageLabel",{
-Position=UDim2.fromOffset(12,32),Size=UDim2.fromOffset(64,64),BackgroundColor3=Color3.fromRGB(40,40,46),ScaleType="Crop",ZIndex=3,Parent=hd,
+Position=UDim2.fromOffset(12,40),Size=UDim2.fromOffset(64,64),BackgroundColor3=Color3.fromRGB(40,40,46),ScaleType="Crop",ZIndex=3,Parent=hd,
 },{
 Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
 Nw("UIStroke",{Color=Color3.fromRGB(26,26,30),Thickness=4}),
 })
 Nw("Frame",{
-Position=UDim2.fromOffset(60,80),Size=UDim2.fromOffset(16,16),BackgroundColor3=Color3.fromRGB(74,222,128),ZIndex=4,Parent=hd,
+Position=UDim2.fromOffset(60,88),Size=UDim2.fromOffset(16,16),BackgroundColor3=Color3.fromRGB(74,222,128),ZIndex=4,Parent=hd,
 },{
 Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
 Nw("UIStroke",{Color=Color3.fromRGB(26,26,30),Thickness=3}),
@@ -25675,11 +26557,11 @@ Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim
 Nw("UIPadding",{PaddingLeft=UDim.new(0,4)}),
 })
 nameC=Nw("TextLabel",{
-LayoutOrder=1,Parent=nm,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Text="",TextSize=18,TextXAlignment="Left",
+Name="GaleNoTr",LayoutOrder=1,Parent=nm,Size=UDim2.new(1,0,0,22),BackgroundTransparency=1,Text="",TextSize=18,TextXAlignment="Left",
 TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.Bold),ThemeTag={TextColor3="Text"},
 })
 tagC=Nw("TextLabel",{
-LayoutOrder=2,Parent=nm,Size=UDim2.new(1,0,0,15),BackgroundTransparency=1,Text="",TextSize=12,TextTransparency=0.45,
+Name="GaleNoTr",LayoutOrder=2,Parent=nm,Size=UDim2.new(1,0,0,15),BackgroundTransparency=1,Text="",TextSize=12,TextTransparency=0.45,
 TextXAlignment="Left",TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
 })
 local sec1=Nw("Frame",{LayoutOrder=3,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
@@ -25690,7 +26572,27 @@ Head(sec1,1,"ROLES")
 rolesBox=Nw("Frame",{LayoutOrder=2,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=sec1},{
 Nw("UIListLayout",{FillDirection="Horizontal",Wraps=true,SortOrder="LayoutOrder",Padding=UDim.new(0,6)}),
 })
-local sec2=Nw("Frame",{LayoutOrder=4,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
+local sec3=Nw("Frame",{LayoutOrder=4,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
+Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,6)}),
+Nw("UIPadding",{PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)}),
+})
+Head(sec3,1,"PLAYING ON ROBLOX")
+local actRow=Nw("Frame",{LayoutOrder=2,Size=UDim2.new(1,0,0,56),BackgroundTransparency=1,Parent=sec3})
+Cr.NewRoundFrame(12,"Squircle",{Parent=actRow,Size=UDim2.fromScale(1,1),ImageTransparency=0.9,ThemeTag={ImageColor3="Text"}})
+Cr.NewRoundFrame(12,"SquircleOutline",{Parent=actRow,Size=UDim2.fromScale(1,1),ImageTransparency=0.84,ThemeTag={ImageColor3="Text"}})
+actIcon=Nw("ImageLabel",{
+Parent=actRow,Position=UDim2.fromOffset(8,8),Size=UDim2.fromOffset(40,40),BackgroundTransparency=0.88,ScaleType="Crop",
+Image="rbxthumb://type=GameIcon&id="..tostring(game.GameId).."&w=150&h=150",ThemeTag={BackgroundColor3="Text"},
+},{Nw("UICorner",{CornerRadius=UDim.new(0,9)})})
+actName=Nw("TextLabel",{
+Name="GaleNoTr",Parent=actRow,Position=UDim2.fromOffset(58,9),Size=UDim2.new(1,-66,0,18),BackgroundTransparency=1,Text=Act.Name,TextSize=14,
+TextXAlignment="Left",TextTruncate="AtEnd",FontFace=Font_(Enum.FontWeight.Bold),ThemeTag={TextColor3="Text"},
+})
+actTime=Nw("TextLabel",{
+Parent=actRow,Position=UDim2.fromOffset(58,29),Size=UDim2.new(1,-66,0,16),BackgroundTransparency=1,Text="",TextSize=12,
+TextXAlignment="Left",TextTruncate="AtEnd",TextTransparency=0.3,FontFace=Font_(Enum.FontWeight.Medium),ThemeTag={TextColor3="Text"},
+})
+local sec2=Nw("Frame",{LayoutOrder=5,AutomaticSize="Y",Size=UDim2.new(1,0,0,0),BackgroundTransparency=1,Parent=body},{
 Nw("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,2)}),
 Nw("UIPadding",{PaddingLeft=UDim.new(0,4),PaddingRight=UDim.new(0,4)}),
 })
@@ -25717,13 +26619,14 @@ end
 Refresh()
 catcher.Visible=true
 card.Visible=true
-card.Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2)+8)
+card.Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2+46)+8)
 card.Sc.Scale=0.96
-Tw(card,0.25,{Position=UDim2.new(0,aw.SideBarWidth+2,1,-(aw.UIPadding/2))},Q,O):Play()
+Tw(card,0.25,{Position=UDim2.new(0,aw.UIPadding/2,1,-(aw.UIPadding/2+46))},Q,O):Play()
 Tw(card.Sc,0.25,{Scale=1},Q,O):Play()
 task.spawn(function()
 while cardOpen and tickId==my and card.Parent do
 timeV.Text=Left()
+ActText()
 task.wait(1)
 end
 end)
@@ -25745,6 +26648,7 @@ end)
 table.insert(aw._cleanups or{},function()
 if card then card:Destroy()end
 if catcher then catcher:Destroy()end
+SavePlay()
 end)
 
 if ui.KeyInfo and not ui._keyShown then
@@ -25922,7 +26826,30 @@ end)
 Try("brand",function()
 if av.Brand==false then return end
 local left=top.Left
-local ACC=a.acc()
+local function Swap(root,list)
+for _,d in ipairs(root:GetDescendants())do
+for _,p in ipairs{"BackgroundColor3","TextColor3","ImageColor3","Color"}do
+local ok,v=pcall(function()return d[p]end)
+if ok and typeof(v)=="Color3"then
+for _,m in ipairs(list)do
+if v==m[1]then
+pcall(function()d[p]=m[2]end)
+break
+end
+end
+end
+end
+end
+end
+local function GlassOn()
+return ui.Theme~=nil and ui.Theme.Name=="Liquid Glass"
+end
+local function AccNow()
+return GlassOn()and Color3.fromRGB(228,228,232)or a.acc()
+end
+local ACC=AccNow()
+local SHA=ACC:Lerp(Color3.new(0,0,0),0.78)
+local SHB=ACC:Lerp(Color3.new(0,0,0),0.7)
 local function Asset(v)
 if type(v)~="string"then return nil end
 if tonumber(v)then return"rbxassetid://"..v end
@@ -25946,7 +26873,7 @@ ImageColor3=Color3.new(0,0,0),ImageTransparency=0.8,ZIndex=0,Parent=box,
 for d=4,1,-1 do
 layers[d]=Nw("ImageLabel",{
 Size=UDim2.fromScale(1,1),Position=UDim2.fromOffset(d,d),BackgroundTransparency=1,Image=logo,
-ImageColor3=Color3.fromRGB(6,52,72),ZIndex=1,Parent=box,
+ImageColor3=SHA,ZIndex=1,Parent=box,
 },{Nw("UICorner",{CornerRadius=UDim.new(0,8)})})
 end
 front=Nw("ImageLabel",{
@@ -25974,7 +26901,7 @@ local tb=Nw("Frame",{Name="Title3D",AutomaticSize="XY",Size=UDim2.fromOffset(0,0
 for d=2,1,-1 do
 Nw("TextLabel",{
 Text=title,TextSize=size,Size=UDim2.fromScale(1,1),Position=UDim2.fromOffset(d,d),BackgroundTransparency=1,
-TextXAlignment="Left",TextColor3=Color3.fromRGB(6,70,96),ZIndex=1,
+TextXAlignment="Left",TextColor3=SHB,ZIndex=1,
 FontFace=Font.new(Cr.Font,Enum.FontWeight.Bold),Parent=tb,
 })
 end
@@ -25988,6 +26915,15 @@ if c~=brand and c:IsA"GuiObject"then c.Visible=false end
 end
 for _,c in ipairs(left:GetChildren())do Hide(c)end
 Cr.AddSignal(left.ChildAdded,Hide)
+aw._BrandRetint=function()
+local n=AccNow()
+local nA=n:Lerp(Color3.new(0,0,0),0.78)
+local nB=n:Lerp(Color3.new(0,0,0),0.7)
+Swap(left,{{ACC,n},{SHA,nA},{SHB,nB}})
+ACC=n
+SHA=nA
+SHB=nB
+end
 end)
 Try("island",function()
 if av.Island==false then return end
@@ -25996,8 +26932,31 @@ local RunService=game:GetService"RunService"
 local Stats=game:GetService"Stats"
 local plr=Players.LocalPlayer
 local gui=aw.UIElements.Main.Parent
-local ACCENT=a.acc()
-local BLUE=Color3.fromHex"#5b9cff"
+local function Swap(root,list)
+for _,d in ipairs(root:GetDescendants())do
+for _,p in ipairs{"BackgroundColor3","TextColor3","ImageColor3","Color"}do
+local ok,v=pcall(function()return d[p]end)
+if ok and typeof(v)=="Color3"then
+for _,m in ipairs(list)do
+if v==m[1]then
+pcall(function()d[p]=m[2]end)
+break
+end
+end
+end
+end
+end
+end
+local function GlassOn()
+return ui.Theme~=nil and ui.Theme.Name=="Liquid Glass"
+end
+local function AccNow()
+return GlassOn()and Color3.fromRGB(228,228,232)or a.acc()
+end
+local ACCENT=AccNow()
+local BLUE=ACCENT
+local BASEC=GlassOn()and Color3.fromRGB(26,26,30)or Color3.fromRGB(16,24,36)
+local SOFTC=GlassOn()and Color3.fromRGB(44,44,50)or Color3.fromRGB(22,40,68)
 local AMBER=Color3.fromHex"#facc15"
 local BASEH,ROWH,MAXR=166,18,5
 local EXPANDED=UDim2.fromOffset(300,BASEH)
@@ -26028,7 +26987,7 @@ Nw("UIPadding",{PaddingLeft=UDim.new(0,12),PaddingRight=UDim.new(0,12)}),
 })
 local logo=Asset(aw.Icon)
 local bubble=Nw("Frame",{
-LayoutOrder=1,Size=UDim2.fromOffset(26,26),BackgroundColor3=Color3.fromRGB(22,40,68),Parent=compact,
+LayoutOrder=1,Size=UDim2.fromOffset(26,26),BackgroundColor3=SOFTC,Parent=compact,
 },{
 Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
 Nw("UIStroke",{Color=BLUE,Thickness=1,Transparency=0.5}),
@@ -26068,7 +27027,7 @@ Name="Full",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.fromScale(0.5,0),Size=
 BackgroundTransparency=1,GroupTransparency=1,Visible=false,
 },{Nw("UIPadding",{PaddingTop=UDim.new(0,14),PaddingLeft=UDim.new(0,16),PaddingRight=UDim.new(0,16),PaddingBottom=UDim.new(0,12)})})
 local avatar=Nw("ImageLabel",{
-Parent=full,Size=UDim2.fromOffset(40,40),BackgroundColor3=Color3.fromRGB(22,40,68),ScaleType="Crop",
+Parent=full,Size=UDim2.fromOffset(40,40),BackgroundColor3=SOFTC,ScaleType="Crop",
 },{
 Nw("UICorner",{CornerRadius=UDim.new(1,0)}),
 Nw("UIStroke",{Color=BLUE,Thickness=1.5,Transparency=0.3}),
@@ -26151,7 +27110,7 @@ Nw("UIGradient",{Rotation=90,Transparency=NumberSequence.new{NumberSequenceKeypo
 })
 local root=Cr.NewRoundFrame(18,"Squircle",{
 Name="WindowIsland",AnchorPoint=Vector2.new(0.5,0),Position=UDim2.new(0.5,0,0,-90),Size=COLLAPSED,
-ImageColor3=Color3.fromRGB(16,24,36),ImageTransparency=0.18,Visible=false,ZIndex=600,
+ImageColor3=BASEC,ImageTransparency=GlassOn()and 0.3 or 0.18,Visible=false,ZIndex=600,
 ClipsDescendants=true,Parent=gui,
 },{ring,shine,compact,full})
 local hit=Nw("TextButton",{
@@ -26318,6 +27277,20 @@ Hide()
 return oDestroy(self,...)
 end
 if aw.Closed then Show()end
+aw._Retint=function()
+local n=AccNow()
+local nb=GlassOn()and Color3.fromRGB(26,26,30)or Color3.fromRGB(16,24,36)
+local ns=GlassOn()and Color3.fromRGB(44,44,50)or Color3.fromRGB(22,40,68)
+local list={{ACCENT,n},{BASEC,nb},{SOFTC,ns}}
+Swap(root,list)
+pcall(function()root.ImageColor3=nb end)
+pcall(function()root.ImageTransparency=GlassOn()and 0.3 or 0.18 end)
+ACCENT=n
+BLUE=n
+BASEC=nb
+SOFTC=ns
+if aw._BrandRetint then aw._BrandRetint()end
+end
 end)
 Try("dashboard",function()
 if av.Dashboard~=false then
