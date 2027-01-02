@@ -12,6 +12,7 @@
     Github: https://github.com/Footagesus/WindUI
     Discord: https://discord.gg/ftgs-development-hub-1300692552005189632
     License: MIT
+    Modified By: lexss
 ]]
 
 type ConfigType__DARKLUA_TYPE_a={
@@ -528,6 +529,7 @@ ElementBorderTransparency=1,
 WindowBorderTransparency=1,
 GlassPanelTransparency=0,
 NotificationBackgroundTransparency=0.05,
+DropdownTransparency=0,
 ElementBackgroundHover=b:AddColor("ElementBackground","#ffffff",0.1),
 ElementTitle="Text",
 ElementDesc="Text",
@@ -4080,13 +4082,14 @@ LabelBackgroundTransparency=0.9,
 ElementBackground=Color3.fromHex"#FFFFFF",
 ElementBackgroundTransparency=0.92,
 TabBackgroundActive=Color3.fromHex"#FFFFFF",
-TabBackgroundActiveTransparency=0.04,
-TabTextActive=Color3.fromHex"#121216",
-TabIconActive=Color3.fromHex"#121216",
+TabBackgroundActiveTransparency=0.93,
+TabTextActive=Color3.fromHex"#ffffff",
+TabIconActive=Color3.fromHex"#ffffff",
 ElementBorderTransparency=0.86,
 WindowBorderTransparency=0.78,
 GlassPanelTransparency=0.3,
 NotificationBackgroundTransparency=0.35,
+DropdownTransparency=0.2,
 },
 
 Light={
@@ -6140,6 +6143,19 @@ PaddingBottom=UDim.new(0,ah.UIPadding),
 
 ah.UIElements.Main=d
 ah.UIElements.Locked=av
+if ag.Scalable then
+local sc=Instance.new"UIScale"
+sc.Parent=d
+local over,down=false,false
+local function Go()
+ad(sc,down and 0.08 or 0.2,{Scale=down and 0.965 or over and 1.015 or 1},Enum.EasingStyle.Quad,Enum.EasingDirection.Out):Play()
+end
+local function IsPress(i)return i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch end
+aa.AddSignal(d.MouseEnter,function()over=true Go()end)
+aa.AddSignal(d.MouseLeave,function()over=false down=false Go()end)
+aa.AddSignal(d.InputBegan,function(i)if IsPress(i)then down=true Go()end end)
+aa.AddSignal(d.InputEnded,function(i)if IsPress(i)then down=false Go()end end)
+end
 
 if ah.Hover then
 aa.AddSignal(d.MouseEnter,function()
@@ -7471,6 +7487,12 @@ if aB then
 am=(aB.UserInputType==Enum.UserInputType.Touch)
 ay.ScrollingEnabled=false
 ai=true
+pcall(function()
+local w=ak.Window.NewElements and al.ThumbSize*2 or al.ThumbSize+2
+local h=ak.Window.NewElements and al.ThumbSize+4 or al.ThumbSize+2
+ag(al.UIElements.SliderIcon.Frame.Thumb,0.22,{Size=UDim2.new(0,w+8,0,h+8)},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+ag(al.UIElements.SliderContainer.TextBox,0.2,{TextSize=19,TextTransparency=0},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+end)
 
 local b=am and aB.Position.X or ac:GetMouseLocation().X
 local d=math.clamp(
@@ -7483,7 +7505,7 @@ aA=CalculateValue(al.Value.Min+d*(al.Value.Max-al.Value.Min))
 aA=math.clamp(aA,al.Value.Min or 0,al.Value.Max or 100)
 
 if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(d,0,1,0)}):Play()
+ag(al.UIElements.SliderIcon.Frame,0.12,{Size=UDim2.new(d,0,1,0)}):Play()
 al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
 if ax then
 ax.TitleFrame.Text=FormatValue(aA)
@@ -7504,7 +7526,7 @@ local g=math.clamp(
 aA=CalculateValue(al.Value.Min+g*(al.Value.Max-al.Value.Min))
 
 if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(g,0,1,0)}):Play()
+ag(al.UIElements.SliderIcon.Frame,0.12,{Size=UDim2.new(g,0,1,0)}):Play()
 al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
 if ax then
 ax.TitleFrame.Text=FormatValue(aA)
@@ -7529,8 +7551,9 @@ ai=false
 ay.ScrollingEnabled=true
 
 ak.WindUI.CurrentInput=nil
+pcall(function()ag(al.UIElements.SliderContainer.TextBox,0.2,{TextSize=15,TextTransparency=0.4},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()end)
 
-if ak.Window.NewElements then
+if true then
 ag(al.UIElements.SliderIcon.Frame.Thumb,0.2,{
 ImageTransparency=0,
 Size=UDim2.new(
@@ -7557,7 +7580,7 @@ local b=math.clamp(
 aA=CalculateValue(al.Value.Min+b*(al.Value.Max-al.Value.Min))
 
 if aA~=aq then
-ag(al.UIElements.SliderIcon.Frame,0.05,{Size=UDim2.new(b,0,1,0)}):Play()
+ag(al.UIElements.SliderIcon.Frame,0.12,{Size=UDim2.new(b,0,1,0)}):Play()
 al.UIElements.SliderContainer.TextBox.Text=FormatValue(aA)
 if ax then
 ax.TitleFrame.Text=FormatValue(aA)
@@ -8237,7 +8260,20 @@ aj.Placeholder=an
 end
 
 aj:Set(aj.Value)
-
+pcall(function()
+local tb=al.Frame.Frame.TextBox
+local ring=aa.NewRoundFrame(ai.Window.NewElements and 12 or 10,"SquircleOutline",{Name="GaleFocus",Size=UDim2.fromScale(1,1),ImageTransparency=1,ThemeTag={ImageColor3="Text"},ZIndex=6,Parent=al.Frame})
+local sc=Instance.new"UIScale"
+sc.Parent=al.Frame
+aa.AddSignal(tb.Focused,function()
+aa.Tween(ring,0.2,{ImageTransparency=0.35},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+aa.Tween(sc,0.28,{Scale=1.025},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+end)
+aa.AddSignal(tb.FocusLost,function()
+aa.Tween(ring,0.25,{ImageTransparency=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+aa.Tween(sc,0.22,{Scale=1},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+end)
+end)
 if aj.Locked then
 aj:Lock()
 end
@@ -8875,10 +8911,31 @@ ap.UIElements.Menu.Visible=true
 ap.UIElements.MenuCanvas.Visible=true
 ap.UIElements.MenuCanvas.Active=true
 ap.UIElements.Menu.Size=UDim2.new(1,0,0,0)
-am(ap.UIElements.Menu,0.1,{
-Size=UDim2.new(1,0,1,0),
-ImageTransparency=0,
-},Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
+local dt,ot=0,1
+pcall(function()
+local th=ao.WindUI.Theme
+dt=tonumber(ak.GetThemeProperty("DropdownTransparency",th))or 0
+ot=tonumber(ak.GetThemeProperty("ElementBorderTransparency",th))or 1
+end)
+local cv=ap.UIElements.MenuCanvas
+local ol=cv:FindFirstChild"GaleDDOutline"
+if not ol then
+ol=ak.NewRoundFrame(aq.MenuCorner,"SquircleOutline",{Size=UDim2.new(1,0,0,0),ThemeTag={ImageColor3="Outline"},ImageTransparency=1,ZIndex=5})
+ol.Name="GaleDDOutline"
+ol.Parent=cv
+end
+local sc=cv:FindFirstChild"GaleScale"
+if not sc then
+sc=Instance.new"UIScale"
+sc.Name="GaleScale"
+sc.Parent=cv
+end
+sc.Scale=0.94
+ol.Size=UDim2.new(1,0,0,0)
+ol.ImageTransparency=1
+am(sc,0.26,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+am(ol,0.22,{Size=UDim2.new(1,0,1,0),ImageTransparency=ot},Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
+am(ap.UIElements.Menu,0.22,{Size=UDim2.new(1,0,1,0),ImageTransparency=dt},Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
 
 task.spawn(function()
 task.wait(0.1)
@@ -8895,14 +8952,15 @@ end
 function as.Close(au)
 ap.Opened=false
 
-am(ap.UIElements.Menu,0.25,{
-Size=UDim2.new(1,0,0,0),
-ImageTransparency=1,
-},Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()
-
+am(ap.UIElements.Menu,0.2,{Size=UDim2.new(1,0,0,0),ImageTransparency=1},Enum.EasingStyle.Quart,Enum.EasingDirection.In):Play()
+local cv=ap.UIElements.MenuCanvas
+local ol=cv:FindFirstChild"GaleDDOutline"
+if ol then am(ol,0.2,{Size=UDim2.new(1,0,0,0),ImageTransparency=1},Enum.EasingStyle.Quart,Enum.EasingDirection.In):Play()end
+local sc=cv:FindFirstChild"GaleScale"
+if sc then am(sc,0.2,{Scale=0.96},Enum.EasingStyle.Quart,Enum.EasingDirection.Out):Play()end
 task.spawn(function()
-task.wait(0.1)
-ap.UIElements.Menu.Visible=false
+task.wait(0.2)
+if not ap.Opened then ap.UIElements.Menu.Visible=false end
 end)
 
 task.spawn(function()
@@ -12234,18 +12292,16 @@ table.insert(ui.CensorListeners,Names)
 local tags=New("Frame",{Parent=info,Size=UDim2.new(1,0,0,0),AutomaticSize="Y",BackgroundTransparency=1},{
 New("UIListLayout",{SortOrder="LayoutOrder",FillDirection="Horizontal",VerticalAlignment="Center",Wraps=true,Padding=UDim.new(0,6)}),
 })
-local owners=cfg.Owners or{10410490593,5807420921}
-local isOwner=table.find(owners,plr.UserId)~=nil
-local kinfo=ui.KeyInfo or{}
+local function Has(l)return type(l)=="table"and table.find(l,plr.UserId)~=nil end
+local kinfo=ui.KeyInfo
 local list={}
-if isOwner then
-list={
-{"Owner","crown","#f59e0b"},
-{"King","gem","#a78bfa"},
-{"Verified","badge-check","#22c55e"},
-}
+if Has(cfg.Owners or{10410490593,5807420921})then table.insert(list,{"Owner","crown","#f59e0b"})end
+if Has(cfg.Kings)then table.insert(list,{"King","gem","#a78bfa"})end
+if Has(cfg.Verified)then table.insert(list,{"Verified","badge-check","#22c55e"})end
+if kinfo then
+table.insert(list,{tostring(kinfo.Tier or"Premium"),"star","#f5b942"})
 else
-table.insert(list,{"Premium","star","#f59e0b"})
+table.insert(list,{"Member","user","#94a3b8"})
 end
 for _,b in ipairs(cfg.Badges or{{Title="V"..(cfg.Version or"1.0")}})do
 table.insert(list,{b.Title,b.Icon,b.Color and("#"..b.Color:ToHex())or nil})
@@ -12253,13 +12309,13 @@ end
 for i,b in ipairs(list)do
 local col=b[3]and Color3.fromHex(b[3])or accent
 local pill=New("Frame",{
-Parent=tags,LayoutOrder=i,Size=UDim2.fromOffset(0,22),AutomaticSize="X",BackgroundTransparency=1,
+Parent=tags,LayoutOrder=i,Size=UDim2.fromOffset(0,24),AutomaticSize="X",BackgroundTransparency=1,
 },{
 Creator.NewRoundFrame(99,"Squircle",{
-Size=UDim2.fromScale(1,1),ImageColor3=col,ImageTransparency=0.82,
+Size=UDim2.fromScale(1,1),ImageColor3=col,ImageTransparency=0.8,
 }),
 (Creator.NewRoundFrame(99,"SquircleOutline",{
-Size=UDim2.fromScale(1,1),ImageColor3=col,ImageTransparency=0.55,
+Size=UDim2.fromScale(1,1),ImageColor3=col,ImageTransparency=0.45,
 })),
 })
 local inner=New("Frame",{
@@ -12276,7 +12332,7 @@ ic.Parent=inner
 pcall(function()ic.ImageLabel.ImageColor3=col end)
 end
 New("TextLabel",{
-Parent=inner,LayoutOrder=2,Text=tostring(b[1]),TextSize=11,AutomaticSize="X",Size=UDim2.fromOffset(0,22),
+Parent=inner,LayoutOrder=2,Text=tostring(b[1]),TextSize=12,AutomaticSize="X",Size=UDim2.fromOffset(0,24),
 BackgroundTransparency=1,TextColor3=col,FontFace=Font.new(Creator.Font,semi),
 })
 end
@@ -12329,7 +12385,7 @@ local ki=ui.KeyInfo
 local c=Card(root,UDim2.new(1,0,0,3*26+pad*2))
 New("UIListLayout",{SortOrder="LayoutOrder",Parent=c,FillDirection="Vertical"})
 local rows={
-{"Key","Premium"},
+{"Key",tostring(ki.Tier or"Premium")},
 {"Expires",ui.KeyWhen and ui.KeyWhen(ki)or"-"},
 {"Discord",ki.Name and Censor(ki.Name)or"-"},
 }
@@ -12951,17 +13007,22 @@ if v==nil then v=not el.Collapsed end
 if v==el.Collapsed then return end
 el.Collapsed=v
 Tween(chevIcon,0.25,{Rotation=v and-90 or 0},Q,O):Play()
-divider.Visible=not v
 if v then
 body.AutomaticSize=Enum.AutomaticSize.None
 body.Size=UDim2.new(1,0,0,body.AbsoluteSize.Y/Scale())
-Tween(inner,0.2,{Position=UDim2.fromOffset(0,-8)},Q,O):Play()
-local t=Tween(body,0.28,{Size=UDim2.new(1,0,0,0)},Q,O)
+Tween(divider,0.2,{BackgroundTransparency=1},Enum.EasingStyle.Quad,O):Play()
+local t=Tween(body,0.3,{Size=UDim2.new(1,0,0,0)},Enum.EasingStyle.Quart,O)
 t:Play()
 t.Completed:Connect(function()
-if el.Collapsed then body.Visible=false end
+if el.Collapsed then
+body.Visible=false
+divider.Visible=false
+end
 end)
 else
+divider.BackgroundTransparency=1
+divider.Visible=true
+Tween(divider,0.3,{BackgroundTransparency=0.92},Enum.EasingStyle.Quad,O):Play()
 body.Visible=true
 local h=inner.AbsoluteSize.Y/Scale()
 inner.Position=UDim2.fromOffset(0,-10)
@@ -13044,9 +13105,18 @@ el.Title=t
 title.Text=t
 end
 function el.Destroy()
+if el.SubTitleLabel then el.SubTitleLabel:Destroy()end
 card:Destroy()
 slot:Destroy()
 end
+
+local okR,errR=pcall(function()
+local tb=cfg.Tab
+if tb and tb.UIElements and tb.UIElements.ContainerFrame and cfg.Parent and not cfg.Parent:FindFirstAncestor"ContainerCard"then
+a.load'stb'.Reg(tb,el,slot,win,ui)
+end
+end)
+if not okR then warn("[ GaleUI ] tab list: "..tostring(errR))end
 
 if cfg.Collapsed then
 task.defer(function()el:Fold(true)end)
@@ -19106,6 +19176,16 @@ Cols=tonumber(body.avatar_cols)or 4,
 Ms=tonumber(body.avatar_ms)or 80,
 }
 end
+if type(body.banner_sheet)=="string"then
+info.BSheet={
+Url=body.banner_sheet,
+Frames=tonumber(body.banner_frames)or 1,
+Cols=tonumber(body.banner_cols)or 3,
+W=tonumber(body.banner_w)or 240,
+H=tonumber(body.banner_h)or 96,
+Ms=tonumber(body.banner_ms)or 80,
+}
+end
 local rl=body.roles
 if type(rl)=="table"then
 info.Roles={}
@@ -20138,9 +20218,707 @@ id={
 ["Info message"]="Pesan info",
 ["Welcome back"]="Selamat datang kembali",
 ["Settings saved"]="Pengaturan disimpan",
+["Container list in tabs"]="Daftar container di tab",
+["Show the containers of a tab under the tab"]="Tampilkan container tiap tab di bawah tab",
+["Moving effect"]="Efek bergerak",
+["Particles moving behind the UI"]="Partikel bergerak di belakang UI",
+["0:0:0 played  ·  session 0:0:0"]="0:0:0 dimainkan  ·  sesi 0:0:0",
+},
+["es"]={
+["Settings"]="Ajustes",
+["UI Settings"]="Ajustes de UI",
+["Search"]="Buscar",
+["Search..."]="Buscar...",
+["No results"]="Sin resultados",
+["Cancel"]="Cancelar",
+["Confirm"]="Confirmar",
+["Close"]="Cerrar",
+["Save"]="Guardar",
+["Load"]="Cargar",
+["Delete"]="Eliminar",
+["Apply"]="Aplicar",
+["Reset"]="Restablecer",
+["Language"]="Idioma",
+["Notifications"]="Notificaciones",
+["No notifications"]="Sin notificaciones",
+["Effects"]="Efectos",
+["Interface"]="Interfaz",
+["Themes"]="Temas",
+["Configs"]="Configuraciones",
+["Copied"]="Copiado",
+["Success"]="Éxito",
+["Warning"]="Advertencia",
+["Failed"]="Falló",
+["Enable"]="Activar",
+["Disable"]="Desactivar",
+["Show"]="Mostrar",
+["Hide"]="Ocultar",
+["Previous"]="Anterior",
+["Next"]="Siguiente",
+["Dashboard"]="Panel",
+["Stats"]="Estadísticas",
+["Server list"]="Lista de servidores",
+["Join Server"]="Unirse al servidor",
+["Transparent"]="Transparente",
+["Low graphics"]="Gráficos bajos",
+["Censor username"]="Censurar usuario",
+["Are you sure?"]="¿Estás seguro?",
+["Key accepted"]="Clave aceptada",
+["Time left"]="Tiempo restante",
+["Never"]="Nunca",
+["Plan"]="Plan",
+["Member"]="Miembro",
+["Home"]="Inicio",
+["Main"]="Principal",
+["Misc"]="Varios",
+["Features"]="Funciones",
+["Error"]="Error",
+["Yes"]="Sí",
+["No"]="No",
+["OK"]="OK",
+["ROLES"]="ROLES",
+["ACTIVE TASKS"]="TAREAS ACTIVAS",
+["No active toggles"]="Sin toggles activos",
+["Moving effect"]="Efecto en movimiento",
+["Dim background"]="Atenuar fondo",
+["Blur background"]="Desenfocar fondo",
+["Name"]="Nombre",
+["Auto-translate custom text"]="Traducir texto personalizado",
+["Config name"]="Nombre de config",
+["None"]="Ninguno",
+},
+["pt"]={
+["Settings"]="Configurações",
+["UI Settings"]="Configurações da UI",
+["Search"]="Buscar",
+["Search..."]="Buscar...",
+["No results"]="Sem resultados",
+["Cancel"]="Cancelar",
+["Confirm"]="Confirmar",
+["Close"]="Fechar",
+["Save"]="Salvar",
+["Load"]="Carregar",
+["Delete"]="Excluir",
+["Apply"]="Aplicar",
+["Reset"]="Redefinir",
+["Language"]="Idioma",
+["Notifications"]="Notificações",
+["No notifications"]="Sem notificações",
+["Effects"]="Efeitos",
+["Interface"]="Interface",
+["Themes"]="Temas",
+["Configs"]="Configs",
+["Copied"]="Copiado",
+["Success"]="Sucesso",
+["Warning"]="Aviso",
+["Failed"]="Falhou",
+["Enable"]="Ativar",
+["Disable"]="Desativar",
+["Show"]="Mostrar",
+["Hide"]="Ocultar",
+["Previous"]="Anterior",
+["Next"]="Próximo",
+["Dashboard"]="Painel",
+["Stats"]="Estatísticas",
+["Server list"]="Lista de servidores",
+["Join Server"]="Entrar no servidor",
+["Transparent"]="Transparente",
+["Low graphics"]="Gráficos baixos",
+["Censor username"]="Censurar usuário",
+["Are you sure?"]="Tem certeza?",
+["Key accepted"]="Chave aceita",
+["Time left"]="Tempo restante",
+["Never"]="Nunca",
+["Plan"]="Plano",
+["Member"]="Membro",
+["Home"]="Início",
+["Main"]="Principal",
+["Misc"]="Diversos",
+["Features"]="Recursos",
+["Error"]="Erro",
+["Yes"]="Sim",
+["No"]="Não",
+["OK"]="OK",
+["ROLES"]="CARGOS",
+["ACTIVE TASKS"]="TAREFAS ATIVAS",
+["No active toggles"]="Nenhum toggle ativo",
+["Moving effect"]="Efeito em movimento",
+["Dim background"]="Escurecer fundo",
+["Blur background"]="Desfocar fundo",
+["Name"]="Nome",
+["Auto-translate custom text"]="Traduzir texto personalizado",
+["Config name"]="Nome da config",
+["None"]="Nenhum",
+},
+["ms"]={
+["Settings"]="Tetapan",
+["UI Settings"]="Tetapan UI",
+["Search"]="Cari",
+["Search..."]="Cari...",
+["No results"]="Tiada hasil",
+["Cancel"]="Batal",
+["Confirm"]="Sahkan",
+["Close"]="Tutup",
+["Save"]="Simpan",
+["Load"]="Muat",
+["Delete"]="Padam",
+["Apply"]="Guna",
+["Reset"]="Tetap semula",
+["Language"]="Bahasa",
+["Notifications"]="Pemberitahuan",
+["No notifications"]="Tiada pemberitahuan",
+["Effects"]="Kesan",
+["Interface"]="Antara muka",
+["Themes"]="Tema",
+["Configs"]="Konfigurasi",
+["Copied"]="Disalin",
+["Success"]="Berjaya",
+["Warning"]="Amaran",
+["Failed"]="Gagal",
+["Enable"]="Aktifkan",
+["Disable"]="Nyahaktifkan",
+["Show"]="Tunjuk",
+["Hide"]="Sembunyi",
+["Previous"]="Sebelumnya",
+["Next"]="Seterusnya",
+["Dashboard"]="Papan pemuka",
+["Stats"]="Statistik",
+["Server list"]="Senarai pelayan",
+["Join Server"]="Sertai pelayan",
+["Transparent"]="Lutsinar",
+["Low graphics"]="Grafik rendah",
+["Censor username"]="Tapis nama pengguna",
+["Are you sure?"]="Adakah anda pasti?",
+["Key accepted"]="Kunci diterima",
+["Time left"]="Masa berbaki",
+["Never"]="Tidak pernah",
+["Plan"]="Pelan",
+["Member"]="Ahli",
+["Home"]="Utama",
+["Main"]="Utama",
+["Misc"]="Pelbagai",
+["Features"]="Ciri",
+["Error"]="Ralat",
+["Yes"]="Ya",
+["No"]="Tidak",
+["OK"]="OK",
+["ROLES"]="PERANAN",
+["ACTIVE TASKS"]="TUGAS AKTIF",
+["No active toggles"]="Tiada togol aktif",
+["Moving effect"]="Kesan bergerak",
+["Dim background"]="Gelapkan latar",
+["Blur background"]="Kaburkan latar",
+["Name"]="Nama",
+["Auto-translate custom text"]="Terjemah teks tersuai",
+["Config name"]="Nama konfigurasi",
+["None"]="Tiada",
+},
+["fr"]={
+["Settings"]="Paramètres",
+["UI Settings"]="Paramètres de l'UI",
+["Search"]="Rechercher",
+["Search..."]="Rechercher...",
+["No results"]="Aucun résultat",
+["Cancel"]="Annuler",
+["Confirm"]="Confirmer",
+["Close"]="Fermer",
+["Save"]="Enregistrer",
+["Load"]="Charger",
+["Delete"]="Supprimer",
+["Apply"]="Appliquer",
+["Reset"]="Réinitialiser",
+["Language"]="Langue",
+["Notifications"]="Notifications",
+["No notifications"]="Aucune notification",
+["Effects"]="Effets",
+["Interface"]="Interface",
+["Themes"]="Thèmes",
+["Configs"]="Configs",
+["Copied"]="Copié",
+["Success"]="Succès",
+["Warning"]="Attention",
+["Failed"]="Échec",
+["Enable"]="Activer",
+["Disable"]="Désactiver",
+["Show"]="Afficher",
+["Hide"]="Masquer",
+["Previous"]="Précédent",
+["Next"]="Suivant",
+["Dashboard"]="Tableau de bord",
+["Stats"]="Statistiques",
+["Server list"]="Liste des serveurs",
+["Join Server"]="Rejoindre le serveur",
+["Transparent"]="Transparent",
+["Low graphics"]="Graphismes bas",
+["Censor username"]="Masquer le pseudo",
+["Are you sure?"]="Êtes-vous sûr ?",
+["Key accepted"]="Clé acceptée",
+["Time left"]="Temps restant",
+["Never"]="Jamais",
+["Plan"]="Forfait",
+["Member"]="Membre",
+["Home"]="Accueil",
+["Main"]="Principal",
+["Misc"]="Divers",
+["Features"]="Fonctions",
+["Error"]="Erreur",
+["Yes"]="Oui",
+["No"]="Non",
+["OK"]="OK",
+["ROLES"]="RÔLES",
+["ACTIVE TASKS"]="TÂCHES ACTIVES",
+["No active toggles"]="Aucun toggle actif",
+["Moving effect"]="Effet animé",
+["Dim background"]="Assombrir l'arrière-plan",
+["Blur background"]="Flouter l'arrière-plan",
+["Name"]="Nom",
+["Auto-translate custom text"]="Traduire le texte personnalisé",
+["Config name"]="Nom de la config",
+["None"]="Aucun",
+},
+["de"]={
+["Settings"]="Einstellungen",
+["UI Settings"]="UI-Einstellungen",
+["Search"]="Suchen",
+["Search..."]="Suchen...",
+["No results"]="Keine Ergebnisse",
+["Cancel"]="Abbrechen",
+["Confirm"]="Bestätigen",
+["Close"]="Schließen",
+["Save"]="Speichern",
+["Load"]="Laden",
+["Delete"]="Löschen",
+["Apply"]="Anwenden",
+["Reset"]="Zurücksetzen",
+["Language"]="Sprache",
+["Notifications"]="Benachrichtigungen",
+["No notifications"]="Keine Benachrichtigungen",
+["Effects"]="Effekte",
+["Interface"]="Oberfläche",
+["Themes"]="Designs",
+["Configs"]="Konfigurationen",
+["Copied"]="Kopiert",
+["Success"]="Erfolg",
+["Warning"]="Warnung",
+["Failed"]="Fehlgeschlagen",
+["Enable"]="Aktivieren",
+["Disable"]="Deaktivieren",
+["Show"]="Anzeigen",
+["Hide"]="Ausblenden",
+["Previous"]="Zurück",
+["Next"]="Weiter",
+["Dashboard"]="Dashboard",
+["Stats"]="Statistiken",
+["Server list"]="Serverliste",
+["Join Server"]="Server beitreten",
+["Transparent"]="Transparent",
+["Low graphics"]="Niedrige Grafik",
+["Censor username"]="Benutzername zensieren",
+["Are you sure?"]="Bist du sicher?",
+["Key accepted"]="Schlüssel akzeptiert",
+["Time left"]="Verbleibende Zeit",
+["Never"]="Nie",
+["Plan"]="Plan",
+["Member"]="Mitglied",
+["Home"]="Start",
+["Main"]="Haupt",
+["Misc"]="Verschiedenes",
+["Features"]="Funktionen",
+["Error"]="Fehler",
+["Yes"]="Ja",
+["No"]="Nein",
+["OK"]="OK",
+["ROLES"]="ROLLEN",
+["ACTIVE TASKS"]="AKTIVE AUFGABEN",
+["No active toggles"]="Keine aktiven Schalter",
+["Moving effect"]="Bewegungseffekt",
+["Dim background"]="Hintergrund abdunkeln",
+["Blur background"]="Hintergrund weichzeichnen",
+["Name"]="Name",
+["Auto-translate custom text"]="Eigenen Text automatisch übersetzen",
+["Config name"]="Konfigname",
+["None"]="Keine",
+},
+["ru"]={
+["Settings"]="Настройки",
+["UI Settings"]="Настройки UI",
+["Search"]="Поиск",
+["Search..."]="Поиск...",
+["No results"]="Ничего не найдено",
+["Cancel"]="Отмена",
+["Confirm"]="Подтвердить",
+["Close"]="Закрыть",
+["Save"]="Сохранить",
+["Load"]="Загрузить",
+["Delete"]="Удалить",
+["Apply"]="Применить",
+["Reset"]="Сбросить",
+["Language"]="Язык",
+["Notifications"]="Уведомления",
+["No notifications"]="Нет уведомлений",
+["Effects"]="Эффекты",
+["Interface"]="Интерфейс",
+["Themes"]="Темы",
+["Configs"]="Конфиги",
+["Copied"]="Скопировано",
+["Success"]="Успешно",
+["Warning"]="Внимание",
+["Failed"]="Ошибка",
+["Enable"]="Включить",
+["Disable"]="Выключить",
+["Show"]="Показать",
+["Hide"]="Скрыть",
+["Previous"]="Назад",
+["Next"]="Далее",
+["Dashboard"]="Панель",
+["Stats"]="Статистика",
+["Server list"]="Список серверов",
+["Join Server"]="Войти на сервер",
+["Transparent"]="Прозрачность",
+["Low graphics"]="Низкая графика",
+["Censor username"]="Скрыть имя",
+["Are you sure?"]="Вы уверены?",
+["Key accepted"]="Ключ принят",
+["Time left"]="Осталось времени",
+["Never"]="Никогда",
+["Plan"]="План",
+["Member"]="Участник",
+["Home"]="Главная",
+["Main"]="Основное",
+["Misc"]="Разное",
+["Features"]="Функции",
+["Error"]="Ошибка",
+["Yes"]="Да",
+["No"]="Нет",
+["OK"]="ОК",
+["ROLES"]="РОЛИ",
+["ACTIVE TASKS"]="АКТИВНЫЕ ЗАДАЧИ",
+["No active toggles"]="Нет активных переключателей",
+["Moving effect"]="Эффект движения",
+["Dim background"]="Затемнить фон",
+["Blur background"]="Размыть фон",
+["Name"]="Имя",
+["Auto-translate custom text"]="Автоперевод своего текста",
+["Config name"]="Имя конфига",
+["None"]="Нет",
+},
+["tr"]={
+["Settings"]="Ayarlar",
+["UI Settings"]="UI Ayarları",
+["Search"]="Ara",
+["Search..."]="Ara...",
+["No results"]="Sonuç yok",
+["Cancel"]="İptal",
+["Confirm"]="Onayla",
+["Close"]="Kapat",
+["Save"]="Kaydet",
+["Load"]="Yükle",
+["Delete"]="Sil",
+["Apply"]="Uygula",
+["Reset"]="Sıfırla",
+["Language"]="Dil",
+["Notifications"]="Bildirimler",
+["No notifications"]="Bildirim yok",
+["Effects"]="Efektler",
+["Interface"]="Arayüz",
+["Themes"]="Temalar",
+["Configs"]="Ayar dosyaları",
+["Copied"]="Kopyalandı",
+["Success"]="Başarılı",
+["Warning"]="Uyarı",
+["Failed"]="Başarısız",
+["Enable"]="Etkinleştir",
+["Disable"]="Devre dışı bırak",
+["Show"]="Göster",
+["Hide"]="Gizle",
+["Previous"]="Önceki",
+["Next"]="Sonraki",
+["Dashboard"]="Panel",
+["Stats"]="İstatistikler",
+["Server list"]="Sunucu listesi",
+["Join Server"]="Sunucuya katıl",
+["Transparent"]="Saydam",
+["Low graphics"]="Düşük grafik",
+["Censor username"]="Kullanıcı adını gizle",
+["Are you sure?"]="Emin misin?",
+["Key accepted"]="Anahtar kabul edildi",
+["Time left"]="Kalan süre",
+["Never"]="Asla",
+["Plan"]="Plan",
+["Member"]="Üye",
+["Home"]="Ana sayfa",
+["Main"]="Ana",
+["Misc"]="Diğer",
+["Features"]="Özellikler",
+["Error"]="Hata",
+["Yes"]="Evet",
+["No"]="Hayır",
+["OK"]="Tamam",
+["ROLES"]="ROLLER",
+["ACTIVE TASKS"]="AKTİF GÖREVLER",
+["No active toggles"]="Aktif anahtar yok",
+["Moving effect"]="Hareket efekti",
+["Dim background"]="Arka planı karart",
+["Blur background"]="Arka planı bulanıklaştır",
+["Name"]="Ad",
+["Auto-translate custom text"]="Özel metni otomatik çevir",
+["Config name"]="Ayar adı",
+["None"]="Yok",
+},
+["vi"]={
+["Settings"]="Cài đặt",
+["UI Settings"]="Cài đặt UI",
+["Search"]="Tìm kiếm",
+["Search..."]="Tìm kiếm...",
+["No results"]="Không có kết quả",
+["Cancel"]="Hủy",
+["Confirm"]="Xác nhận",
+["Close"]="Đóng",
+["Save"]="Lưu",
+["Load"]="Tải",
+["Delete"]="Xóa",
+["Apply"]="Áp dụng",
+["Reset"]="Đặt lại",
+["Language"]="Ngôn ngữ",
+["Notifications"]="Thông báo",
+["No notifications"]="Không có thông báo",
+["Effects"]="Hiệu ứng",
+["Interface"]="Giao diện",
+["Themes"]="Chủ đề",
+["Configs"]="Cấu hình",
+["Copied"]="Đã sao chép",
+["Success"]="Thành công",
+["Warning"]="Cảnh báo",
+["Failed"]="Thất bại",
+["Enable"]="Bật",
+["Disable"]="Tắt",
+["Show"]="Hiện",
+["Hide"]="Ẩn",
+["Previous"]="Trước",
+["Next"]="Tiếp",
+["Dashboard"]="Bảng điều khiển",
+["Stats"]="Thống kê",
+["Server list"]="Danh sách máy chủ",
+["Join Server"]="Vào máy chủ",
+["Transparent"]="Trong suốt",
+["Low graphics"]="Đồ họa thấp",
+["Censor username"]="Ẩn tên người dùng",
+["Are you sure?"]="Bạn chắc chứ?",
+["Key accepted"]="Đã nhận key",
+["Time left"]="Thời gian còn lại",
+["Never"]="Không bao giờ",
+["Plan"]="Gói",
+["Member"]="Thành viên",
+["Home"]="Trang chủ",
+["Main"]="Chính",
+["Misc"]="Khác",
+["Features"]="Tính năng",
+["Error"]="Lỗi",
+["Yes"]="Có",
+["No"]="Không",
+["OK"]="OK",
+["ROLES"]="VAI TRÒ",
+["ACTIVE TASKS"]="TÁC VỤ ĐANG CHẠY",
+["No active toggles"]="Không có nút bật nào",
+["Moving effect"]="Hiệu ứng chuyển động",
+["Dim background"]="Làm tối nền",
+["Blur background"]="Làm mờ nền",
+["Name"]="Tên",
+["Auto-translate custom text"]="Tự dịch văn bản tùy chỉnh",
+["Config name"]="Tên cấu hình",
+["None"]="Không",
+},
+["ja"]={
+["Settings"]="設定",
+["UI Settings"]="UI設定",
+["Search"]="検索",
+["Search..."]="検索...",
+["No results"]="結果なし",
+["Cancel"]="キャンセル",
+["Confirm"]="確認",
+["Close"]="閉じる",
+["Save"]="保存",
+["Load"]="読み込み",
+["Delete"]="削除",
+["Apply"]="適用",
+["Reset"]="リセット",
+["Language"]="言語",
+["Notifications"]="通知",
+["No notifications"]="通知なし",
+["Effects"]="エフェクト",
+["Interface"]="インターフェース",
+["Themes"]="テーマ",
+["Configs"]="コンフィグ",
+["Copied"]="コピーしました",
+["Success"]="成功",
+["Warning"]="警告",
+["Failed"]="失敗",
+["Enable"]="有効にする",
+["Disable"]="無効にする",
+["Show"]="表示",
+["Hide"]="非表示",
+["Previous"]="前へ",
+["Next"]="次へ",
+["Dashboard"]="ダッシュボード",
+["Stats"]="統計",
+["Server list"]="サーバー一覧",
+["Join Server"]="サーバーに参加",
+["Transparent"]="透明",
+["Low graphics"]="低画質",
+["Censor username"]="ユーザー名を隠す",
+["Are you sure?"]="よろしいですか？",
+["Key accepted"]="キーが承認されました",
+["Time left"]="残り時間",
+["Never"]="無期限",
+["Plan"]="プラン",
+["Member"]="メンバー",
+["Home"]="ホーム",
+["Main"]="メイン",
+["Misc"]="その他",
+["Features"]="機能",
+["Error"]="エラー",
+["Yes"]="はい",
+["No"]="いいえ",
+["OK"]="OK",
+["ROLES"]="ロール",
+["ACTIVE TASKS"]="実行中のタスク",
+["No active toggles"]="有効なトグルなし",
+["Moving effect"]="動くエフェクト",
+["Dim background"]="背景を暗くする",
+["Blur background"]="背景をぼかす",
+["Name"]="名前",
+["Auto-translate custom text"]="カスタムテキストを自動翻訳",
+["Config name"]="コンフィグ名",
+["None"]="なし",
+},
+["ko"]={
+["Settings"]="설정",
+["UI Settings"]="UI 설정",
+["Search"]="검색",
+["Search..."]="검색...",
+["No results"]="결과 없음",
+["Cancel"]="취소",
+["Confirm"]="확인",
+["Close"]="닫기",
+["Save"]="저장",
+["Load"]="불러오기",
+["Delete"]="삭제",
+["Apply"]="적용",
+["Reset"]="초기화",
+["Language"]="언어",
+["Notifications"]="알림",
+["No notifications"]="알림 없음",
+["Effects"]="효과",
+["Interface"]="인터페이스",
+["Themes"]="테마",
+["Configs"]="설정 파일",
+["Copied"]="복사됨",
+["Success"]="성공",
+["Warning"]="경고",
+["Failed"]="실패",
+["Enable"]="활성화",
+["Disable"]="비활성화",
+["Show"]="표시",
+["Hide"]="숨기기",
+["Previous"]="이전",
+["Next"]="다음",
+["Dashboard"]="대시보드",
+["Stats"]="통계",
+["Server list"]="서버 목록",
+["Join Server"]="서버 참가",
+["Transparent"]="투명",
+["Low graphics"]="저사양 그래픽",
+["Censor username"]="사용자 이름 가리기",
+["Are you sure?"]="정말입니까?",
+["Key accepted"]="키 승인됨",
+["Time left"]="남은 시간",
+["Never"]="없음",
+["Plan"]="플랜",
+["Member"]="멤버",
+["Home"]="홈",
+["Main"]="메인",
+["Misc"]="기타",
+["Features"]="기능",
+["Error"]="오류",
+["Yes"]="예",
+["No"]="아니오",
+["OK"]="확인",
+["ROLES"]="역할",
+["ACTIVE TASKS"]="실행 중인 작업",
+["No active toggles"]="켜진 토글 없음",
+["Moving effect"]="움직이는 효과",
+["Dim background"]="배경 어둡게",
+["Blur background"]="배경 흐리게",
+["Name"]="이름",
+["Auto-translate custom text"]="사용자 텍스트 자동 번역",
+["Config name"]="설정 이름",
+["None"]="없음",
+},
+["zh-CN"]={
+["Settings"]="设置",
+["UI Settings"]="UI设置",
+["Search"]="搜索",
+["Search..."]="搜索...",
+["No results"]="无结果",
+["Cancel"]="取消",
+["Confirm"]="确认",
+["Close"]="关闭",
+["Save"]="保存",
+["Load"]="加载",
+["Delete"]="删除",
+["Apply"]="应用",
+["Reset"]="重置",
+["Language"]="语言",
+["Notifications"]="通知",
+["No notifications"]="没有通知",
+["Effects"]="特效",
+["Interface"]="界面",
+["Themes"]="主题",
+["Configs"]="配置",
+["Copied"]="已复制",
+["Success"]="成功",
+["Warning"]="警告",
+["Failed"]="失败",
+["Enable"]="启用",
+["Disable"]="禁用",
+["Show"]="显示",
+["Hide"]="隐藏",
+["Previous"]="上一页",
+["Next"]="下一页",
+["Dashboard"]="仪表盘",
+["Stats"]="统计",
+["Server list"]="服务器列表",
+["Join Server"]="加入服务器",
+["Transparent"]="透明",
+["Low graphics"]="低画质",
+["Censor username"]="隐藏用户名",
+["Are you sure?"]="你确定吗？",
+["Key accepted"]="密钥已接受",
+["Time left"]="剩余时间",
+["Never"]="永不",
+["Plan"]="套餐",
+["Member"]="成员",
+["Home"]="首页",
+["Main"]="主要",
+["Misc"]="杂项",
+["Features"]="功能",
+["Error"]="错误",
+["Yes"]="是",
+["No"]="否",
+["OK"]="确定",
+["ROLES"]="角色",
+["ACTIVE TASKS"]="活动任务",
+["No active toggles"]="没有开启的开关",
+["Moving effect"]="动态特效",
+["Dim background"]="背景变暗",
+["Blur background"]="背景模糊",
+["Name"]="名称",
+["Auto-translate custom text"]="自动翻译自定义文本",
+["Config name"]="配置名称",
+["None"]="无",
 },
 }
-local state={code="en",lang="en",auto=true,attached=false,offline=0,sent=0}
+local state={code="en",lang="en",auto=true,attached=false,offline=0,sent=0,prov=1}
 local cache={}
 local inst=setmetatable({},{__mode="k"})
 local roots={}
@@ -20208,7 +20986,10 @@ local p=d.."/lang_"..lang..".json"
 pcall(function()
 if isfile(p)then
 local t=HttpService:JSONDecode(readfile(p))
-if type(t)=="table"then cache[lang]=t end
+if type(t)=="table"then
+for k,v in next,t do if v==k then t[k]=nil end end
+cache[lang]=t
+end
 end
 end)
 end
@@ -20305,7 +21086,7 @@ return nil,tpl
 end
 
 local function Queue(tpl,o)
-if not state.auto or state.offline>=3 or state.sent>=600 then return end
+if not state.auto or state.offline>=3 or state.sent>=1500 then return end
 if skip[tpl]then return end
 local p=pending[tpl]
 if not p then
@@ -20485,24 +21266,77 @@ end
 return nil
 end
 
-local function Fetch(lang,batch)
-local q=table.concat(batch,"\n")
-local url="https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl="..lang.."&q="..HttpService:UrlEncode(q)
-local body=Http(url)
-if not body then return nil end
-local ok,d=pcall(function()return HttpService:JSONDecode(body)end)
-if not ok or type(d)~="table"or type(d[1])~="table"then return nil end
-local parts={}
-for _,seg in ipairs(d[1])do
-if type(seg)=="table"and type(seg[1])=="string"then parts[#parts+1]=seg[1]end
-end
-local full=table.concat(parts)
+local function Split(full,batch)
 local out={}
 for line in(full.."\n"):gmatch"(.-)\n"do
 out[#out+1]=(line:gsub("\r",""))
 end
 if#out~=#batch then return nil end
 return out
+end
+
+local function Dec(body)
+local ok,d=pcall(function()return HttpService:JSONDecode(body)end)
+if ok and type(d)=="table"then return d end
+end
+
+local Providers={
+function(lang,batch)
+local q=table.concat(batch,"\n")
+local body=Http("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl="..lang.."&q="..HttpService:UrlEncode(q))
+local d=body and Dec(body)
+if not d or type(d[1])~="table"then return nil end
+local parts={}
+for _,seg in ipairs(d[1])do
+if type(seg)=="table"and type(seg[1])=="string"then parts[#parts+1]=seg[1]end
+end
+local res=Split(table.concat(parts),batch)
+if res or#batch==1 then return res end
+local out={}
+for i,s in ipairs(batch)do
+local b1=Http("https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&dt=t&tl="..lang.."&q="..HttpService:UrlEncode(s))
+local d1=b1 and Dec(b1)
+if not d1 or type(d1[1])~="table"then return nil end
+local ps={}
+for _,seg in ipairs(d1[1])do
+if type(seg)=="table"and type(seg[1])=="string"then ps[#ps+1]=seg[1]end
+end
+out[i]=table.concat(ps)
+end
+return out
+end,
+function(lang,batch)
+local l=lang:match"^(%a+)"
+local q=table.concat(batch,"\n")
+local body=Http("https://lingva.ml/api/v1/en/"..l.."/"..HttpService:UrlEncode(q))
+local d=body and Dec(body)
+if not d or type(d.translation)~="string"then return nil end
+return Split(d.translation,batch)
+end,
+function(lang,batch)
+local out={}
+for i,s in ipairs(batch)do
+local body=Http("https://api.mymemory.translated.net/get?q="..HttpService:UrlEncode(s).."&langpair=en|"..lang)
+local d=body and Dec(body)
+local r=d and type(d.responseData)=="table"and d.responseData.translatedText
+if type(r)~="string"or r==""or r:find"MYMEMORY"then return nil end
+out[i]=r
+end
+return out
+end,
+}
+
+local function Fetch(lang,batch)
+local n=#Providers
+for k=0,n-1 do
+local i=(state.prov+k-1)%n+1
+local ok,out=pcall(Providers[i],lang,batch)
+if ok and out then
+state.prov=i
+return out
+end
+end
+return nil
 end
 
 task.spawn(function()
@@ -20542,15 +21376,16 @@ SaveCache()
 else
 state.offline=state.offline+1
 for _,tpl in ipairs(batch)do
-if#batch==1 then
-LoadCache(lang)
-cache[lang][tpl]=tpl
 queued[tpl]=nil
-else
+task.delay(90,function()
+if state.lang==lang and not queued[tpl]then
+queued[tpl]=true
 table.insert(queue,tpl)
 end
+end)
 end
 if state.offline>=3 then
+if M.OnOffline then pcall(M.OnOffline)end
 task.delay(90,function()state.offline=0 end)
 end
 end
@@ -20570,6 +21405,223 @@ if core==""then return s end
 local t=Lookup(core)
 if t then return pre..t..post end
 return s
+end
+
+return M
+end
+
+function a.stb()
+local Creator=a.load'd'
+local New,Tween=Creator.New,Creator.Tween
+local Q,O=Enum.EasingStyle.Quint,Enum.EasingDirection.Out
+local M={}
+local function PadTop(f)
+local p=f:FindFirstChildOfClass"UIPadding"
+return p and p.PaddingTop.Offset or 0
+end
+local Subs=setmetatable({},{__mode="k"})
+
+local function Setup(tab,win,ui)
+local main=tab.UIElements and tab.UIElements.Main
+if main and Subs[main]then return Subs[main]end
+local canvas=tab.UIElements and tab.UIElements.ContainerFrameCanvas
+local cf=tab.UIElements and tab.UIElements.ContainerFrame
+if not(main and canvas and cf)then return nil end
+local head=main:FindFirstChild"Frame"
+if not head then return nil end
+local function S()return ui.UIScale or 1 end
+local sub={items={},open=false,collapsedBar=win._sbCollapsed==true}
+Subs[main]=sub
+local function Off()return sub.collapsedBar or win._subOff==true end
+local function Hid()return Off()or sub.closed==true end
+
+local clip=New("Frame",{
+Name="GaleSub",BackgroundTransparency=1,ClipsDescendants=true,Size=UDim2.new(1,0,0,0),Visible=false,Parent=main,
+})
+local list=New("Frame",{
+Name="List",BackgroundTransparency=1,Position=UDim2.fromOffset(0,0),Size=UDim2.new(1,0,0,0),AutomaticSize="Y",Parent=clip,
+},{
+New("UIListLayout",{FillDirection="Vertical",SortOrder="LayoutOrder",Padding=UDim.new(0,2)}),
+New("UIPadding",{PaddingLeft=UDim.new(0,16),PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4)}),
+})
+local line=New("Frame",{
+Name="Line",BackgroundTransparency=0.82,BorderSizePixel=0,Position=UDim2.fromOffset(9,6),Size=UDim2.new(0,1,1,-12),Parent=clip,
+ThemeTag={BackgroundColor3="TabTextActive"},
+})
+local bar=New("Frame",{
+Name="Bar",BorderSizePixel=0,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(3,14),Position=UDim2.fromOffset(9.5,16),
+BackgroundTransparency=1,Parent=clip,ThemeTag={BackgroundColor3="TabTextActive"},
+},{New("UICorner",{CornerRadius=UDim.new(1,0)})})
+
+local chev=Creator.Image("chevron-down","gale_tab_chev",0,win.Folder,"Tab",true)
+chev.Size=UDim2.fromOffset(14,14)
+chev.AnchorPoint=Vector2.new(1,0.5)
+chev.Visible=false
+chev.Parent=main
+pcall(function()Creator.SetThemeTag(chev.ImageLabel,{ImageColor3="TabIconActive"})end)
+local hit=New("TextButton",{
+Name="Hit",Text="",BackgroundTransparency=1,AnchorPoint=Vector2.new(0.5,0.5),Position=UDim2.fromScale(0.5,0.5),Size=UDim2.fromOffset(30,30),ZIndex=10,Parent=chev,
+})
+chev.ImageLabel.ImageTransparency=0.35
+
+local function HeadH()return head.AbsoluteSize.Y/S()end
+local function Place()
+clip.Position=UDim2.fromOffset(0,HeadH()+2)
+chev.Position=UDim2.new(1,-4,0,HeadH()/2)
+end
+Place()
+head:GetPropertyChangedSignal"AbsoluteSize":Connect(Place)
+
+local function Full()
+local n=#sub.items
+return n>0 and n*26+(n-1)*2+8 or 0
+end
+local function Apply(on,instant)
+sub.open=on
+local h=on and not Hid() and Full()or 0
+if on and not Hid() then clip.Visible=true end
+chev.Visible=#sub.items>0 and not Off()
+Tween(chev.ImageLabel,0.25,{Rotation=on and not sub.closed and 180 or 0},Q,O):Play()
+if instant then
+clip.Size=UDim2.new(1,0,0,h)
+if h==0 then clip.Visible=false end
+return
+end
+local t=Tween(clip,0.32,{Size=UDim2.new(1,0,0,h)},Q,O)
+t:Play()
+t.Completed:Connect(function()
+if not sub.open or Hid()then clip.Visible=false end
+end)
+end
+sub.Apply=Apply
+hit.MouseButton1Click:Connect(function()
+if not sub.open then return end
+sub.closed=not sub.closed
+Apply(true)
+end)
+
+local function Refit()
+if sub.open and not Hid() then
+clip.Visible=true
+Tween(clip,0.2,{Size=UDim2.new(1,0,0,Full())},Q,O):Play()
+end
+end
+sub.Refit=Refit
+list:GetPropertyChangedSignal"AbsoluteSize":Connect(Refit)
+
+local function MoveBar(it,instant)
+if not it then
+Tween(bar,0.2,{BackgroundTransparency=1},Q,O):Play()
+return
+end
+local y=(it.btn.AbsolutePosition.Y-clip.AbsolutePosition.Y+it.btn.AbsoluteSize.Y/2)/S()
+if instant then
+bar.Position=UDim2.fromOffset(9.5,y)
+bar.BackgroundTransparency=0
+else
+Tween(bar,0.22,{Position=UDim2.fromOffset(9.5,y),BackgroundTransparency=0},Q,O):Play()
+end
+end
+
+local function Mark(it,instant)
+if sub.active==it then return end
+sub.active=it
+for _,o in ipairs(sub.items)do
+Tween(o.btn,0.2,{TextTransparency=o==it and 0 or 0.45},Q,O):Play()
+end
+MoveBar(it,instant)
+end
+sub.Mark=Mark
+
+local last=0
+local function Spy()
+if not sub.open or Hid()or#sub.items==0 then return end
+local now=os.clock()
+if now-last<0.06 then return end
+last=now
+local top=cf.AbsolutePosition.Y+(PadTop(cf)+30)*S()
+local pick=sub.items[1]
+for _,o in ipairs(sub.items)do
+if o.slot.Parent and o.slot.AbsolutePosition.Y<=top then pick=o end
+end
+if cf.CanvasPosition.Y+cf.AbsoluteWindowSize.Y>=cf.AbsoluteCanvasSize.Y-4 and cf.CanvasPosition.Y>0 then
+pick=sub.items[#sub.items]
+end
+Mark(pick)
+end
+cf:GetPropertyChangedSignal"CanvasPosition":Connect(Spy)
+cf:GetPropertyChangedSignal"AbsoluteCanvasSize":Connect(function()task.defer(Spy)end)
+
+canvas:GetPropertyChangedSignal"Visible":Connect(function()
+if canvas.Visible then
+Apply(true)
+task.delay(0.05,function()last=0 Spy()end)
+else
+Apply(false)
+end
+end)
+
+if win._onCollapse==nil then
+win._subs={}
+win._onCollapse=function(on)
+for _,s in ipairs(win._subs)do
+s.collapsedBar=on
+s.Apply(s.open,true)
+end
+end
+end
+table.insert(win._subs,sub)
+
+return sub
+end
+
+function M.Reg(tab,el,slot,win,ui)
+if not tab or not tab.UIElements then return end
+local sub=Setup(tab,win,ui)
+if not sub then return end
+local list=tab.UIElements.Main.GaleSub.List
+local cf=tab.UIElements.ContainerFrame
+local it={slot=slot,el=el}
+local btn=New("TextButton",{
+Name="Item",LayoutOrder=#sub.items+1,AutoButtonColor=false,BackgroundTransparency=1,Size=UDim2.new(1,0,0,26),
+Text=tostring(el.Title or"Container"),TextSize=13,TextXAlignment="Left",TextTransparency=0.45,TextTruncate="AtEnd",
+FontFace=Font.new(Creator.Font,Enum.FontWeight.Medium),Parent=list,
+ThemeTag={TextColor3="TabTextActive"},
+},{New("UIPadding",{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,6)})})
+it.btn=btn
+table.insert(sub.items,it)
+btn.MouseEnter:Connect(function()
+if sub.active~=it then Tween(btn,0.12,{TextTransparency=0.2},Enum.EasingStyle.Quad,O):Play()end
+end)
+btn.MouseLeave:Connect(function()
+if sub.active~=it then Tween(btn,0.18,{TextTransparency=0.45},Enum.EasingStyle.Quad,O):Play()end
+end)
+btn.Active=true
+btn.ZIndex=5
+local lastGo=0
+local function Go()
+local now=os.clock()
+if now-lastGo<0.25 then return end
+lastGo=now
+local okG,errG=pcall(function()
+local s=ui.UIScale or 1
+local y=(slot.AbsolutePosition.Y-cf.AbsolutePosition.Y)/s+cf.CanvasPosition.Y-PadTop(cf)-4
+sub.Mark(it)
+game:GetService"TweenService":Create(cf,TweenInfo.new(0.45,Q,O),{CanvasPosition=Vector2.new(0,math.max(0,y))}):Play()
+end)
+if not okG then warn("[ GaleUI ] tab list click: "..tostring(errG))end
+end
+btn.Activated:Connect(Go)
+btn.InputBegan:Connect(function(i)
+if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then Go()end
+end)
+el.SubTitleLabel=btn
+local canvas=tab.UIElements.ContainerFrameCanvas
+if canvas.Visible then
+sub.open=true
+sub.Refit()
+sub.Apply(true)
+end
 end
 
 return M
@@ -20637,7 +21689,29 @@ ak._KBRefresh()
 return r
 end
 end
+local popFn
+if aq=="Toggle"or aq=="ToggleKeybind"then
+local cbT=type(at.Callback)=="function"and at.Callback or function()end
+at.Callback=function(...)
+if popFn then popFn()end
+return cbT(...)
+end
+end
 local au,av=ar:New(at)
+pcall(function()
+if popFn==nil and(aq=="Toggle"or aq=="ToggleKeybind")and av and av.ToggleFrame then
+local sw=av.ToggleFrame.UIElements.Main:FindFirstChild("ToggleFrame",true)
+if sw then
+local sc=Instance.new"UIScale"
+sc.Parent=sw
+local Cr0=a.load'd'
+popFn=function()
+sc.Scale=0.8
+Cr0.Tween(sc,0.5,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+end
+end
+end
+end)
 if kbOn and ak._KB and aq~="Keybind"then pcall(ak._KB,av,at)end
 if(aq=="Toggle"or aq=="ToggleKeybind")and not at.NoTask then
 ak._TG=ak._TG or{}
@@ -23494,6 +24568,12 @@ end
 
 task.wait(0.06)
 aw.Closed=false
+do
+local gm=aw.UIElements.Main:FindFirstChild"GaleMin"
+if not gm then gm=Instance.new"UIScale"gm.Name="GaleMin"gm.Parent=aw.UIElements.Main end
+gm.Scale=0.9
+ap(gm,0.5,{Scale=1},Enum.EasingStyle.Back,Enum.EasingDirection.Out):Play()
+end
 
 aw.UIElements.Main.Size=UDim2.new(aw.Size.X.Scale,aw.Size.X.Offset,0,100)
 do
@@ -23608,10 +24688,11 @@ aw.Closed=true
 
 if not aw._rest then aw._rest=aw.UIElements.Main.Position end
 ap(aw.UIElements.Main,0.4,{Position=aw._rest+UDim2.fromOffset(0,14)},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
-ap(aw.UIElements.Main,0.9,{
-
-Size=UDim2.new(aw.Size.X.Scale,aw.Size.X.Offset,0,0),
-},Enum.EasingStyle.Quint,Enum.EasingDirection.Out):Play()
+do
+local gm=aw.UIElements.Main:FindFirstChild"GaleMin"
+if not gm then gm=Instance.new"UIScale"gm.Name="GaleMin"gm.Parent=aw.UIElements.Main end
+ap(gm,0.34,{Scale=0.88},Enum.EasingStyle.Quint,Enum.EasingDirection.In):Play()
+end
 if aw.UIElements.BackgroundGradient then
 ap(aw.UIElements.BackgroundGradient,0.2,{
 ImageTransparency=1,
@@ -24427,9 +25508,15 @@ end)
 return table.unpack(r,1,r.n)
 end
 end)
+local Later={brand=0.15,island=0.3,profile=0.5}
 local function Try(n,f)
+local function run()
+local t0=os.clock()
 local s,e=pcall(f)
 if not s then warn("[ GaleUI ] "..n.." failed: "..tostring(e))end
+if av.Debug then print(string.format("[ GaleUI ] %s %.1f ms",n,(os.clock()-t0)*1000))end
+end
+if Later[n]and av.NoDefer~=true then task.delay(Later[n],run)else run()end
 end
 
 ui.CensorListeners=ui.CensorListeners or{}
@@ -24682,7 +25769,7 @@ function ui.SetBackgroundOpacity(self,v)
 img.ImageTransparency=1-math.clamp(tonumber(v)or 0,0,1)
 end
 if type(av.BackgroundImage)=="string"then ui:SetBackground(av.BackgroundImage)end
-Nw("Frame",{Name="GaleRim",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=4,Active=false,Parent=holder},{Cr.NewRoundFrame(aw.UICorner,"SquircleOutline",{Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Text",ImageTransparency="WindowBorderTransparency"}})})
+Nw("Frame",{Name="GaleRim",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ZIndex=4,Active=false,Parent=holder},{Cr.NewRoundFrame(aw.UICorner,"SquircleOutline",{Size=UDim2.fromScale(1,1),ThemeTag={ImageColor3="Text",ImageTransparency="WindowBorderTransparency"}}),Cr.NewRoundFrame(aw.UICorner,"SquircleOutline",{Position=UDim2.fromOffset(1,1),Size=UDim2.new(1,-2,1,-2),ThemeTag={ImageColor3="Text",ImageTransparency="WindowBorderTransparency"}})})
 if av.Glow==true then
 Nw("Frame",{
 Name="GaleGlow",Size=UDim2.fromScale(1,1),BackgroundColor3=a.acc(),
@@ -24785,6 +25872,9 @@ if type(ui.KeyInfo)=="table"then
 L.SkipAdd(ui.KeyInfo.Name)
 L.SkipAdd(ui.KeyInfo.Tag)
 end
+L.OnOffline=function()
+pcall(function()ui:Notify{Title="Translation",Content="Online translation unavailable. Only built-in texts are translated.",Duration=5,Icon="languages"}end)
+end
 local saved,auto=L.LoadPref()
 L.SetAuto(av.AutoTranslate~=false and auto~=false)
 L.Set(av.Language or saved or"en",true)
@@ -24794,6 +25884,129 @@ ui.SetLanguage=aw.SetLanguage
 ui.AddTranslations=function(_,code,t)L.Add(code,t)end
 aw._cleanups=aw._cleanups or{}
 table.insert(aw._cleanups,function()L.Stop()end)
+end)
+Try("fx",function()
+local RunService=game:GetService"RunService"
+local FX={
+Sakura={g="✿",n=22,c={Color3.fromRGB(255,183,197),Color3.fromRGB(255,205,215),Color3.fromRGB(250,160,185)},s={12,19},vy={0.05,0.1},vx={-0.03,0.0},sway=0.02,spin=60,a={0.1,0.35}},
+Stars={g="✦",n=26,c={Color3.fromRGB(255,255,255),Color3.fromRGB(255,240,180),Color3.fromRGB(200,220,255)},s={8,15},vy={-0.004,0.004},vx={0,0.006},sway=0.0,spin=0,twinkle=true,a={0.1,0.5}},
+Snow={g="●",n=34,c={Color3.fromRGB(255,255,255),Color3.fromRGB(230,240,255)},s={4,9},vy={0.06,0.14},vx={-0.01,0.01},sway=0.015,spin=0,a={0.05,0.4}},
+Bubbles={g="○",n=18,c={Color3.fromRGB(190,225,255),Color3.fromRGB(210,240,255)},s={12,30},vy={-0.12,-0.05},vx={-0.005,0.005},sway=0.012,spin=0,a={0.2,0.55}},
+Fireflies={g="●",n=22,c={Color3.fromRGB(255,236,130),Color3.fromRGB(190,255,140)},s={5,9},vy={-0.012,0.012},vx={-0.012,0.012},sway=0.03,spin=0,twinkle=true,wander=true,a={0.0,0.3}},
+Hearts={g="♥",n=20,c={Color3.fromRGB(255,105,140),Color3.fromRGB(255,140,170),Color3.fromRGB(240,80,120)},s={12,21},vy={-0.1,-0.05},vx={-0.008,0.008},sway=0.02,spin=20,a={0.1,0.4}},
+Rain={g="|",n=40,c={Color3.fromRGB(170,200,255),Color3.fromRGB(200,220,255)},s={13,19},vy={0.8,1.2},vx={0.05,0.08},sway=0,spin=0,rot=8,a={0.45,0.7}},
+}
+local NAMES={"None","Sakura","Stars","Snow","Bubbles","Fireflies","Hearts","Rain"}
+local layer=Nw("Frame",{
+Name="GaleFX",Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ClipsDescendants=true,Active=false,ZIndex=60,
+Visible=false,Parent=aw.UIElements.Main,
+})
+local cur="None"
+local pool={}
+local conn
+local acc=0
+local function R(r)return r[1]+(r[2]-r[1])*math.random()end
+
+local function Clear()
+if conn then conn:Disconnect()conn=nil end
+for _,p in ipairs(pool)do p.o:Destroy()end
+pool={}
+layer.Visible=false
+end
+
+local function Respawn(p,def,top)
+p.x=math.random()
+p.y=top and-0.05 or math.random()
+if def.vy[1]<0 and top then p.y=1.05 end
+p.vy=R(def.vy)
+p.vx=R(def.vx)
+p.ph=math.random()*6.28
+p.sp=0.6+math.random()*0.8
+p.rv=def.spin>0 and(math.random()*2-1)*def.spin or 0
+p.o.TextSize=math.floor(R(def.s))
+p.o.TextColor3=def.c[math.random(1,#def.c)]
+p.base=R(def.a)
+end
+
+local function Step(dt)
+local def=FX[cur]
+if not def then return end
+local t=os.clock()
+for _,p in ipairs(pool)do
+p.y=p.y+p.vy*dt
+p.x=p.x+p.vx*dt
+if def.wander then
+p.vx=p.vx+(math.random()-0.5)*0.02*dt*30
+p.vy=p.vy+(math.random()-0.5)*0.02*dt*30
+p.vx=math.clamp(p.vx,-0.03,0.03)
+p.vy=math.clamp(p.vy,-0.03,0.03)
+end
+local sx=p.x+(def.sway>0 and math.sin(t*p.sp+p.ph)*def.sway or 0)
+if p.y>1.08 or p.y<-0.08 or p.x<-0.05 or p.x>1.05 then
+if def.wander then
+p.x=math.random()
+p.y=math.random()
+else
+Respawn(p,def,true)
+if p.vy>0 then p.y=-0.05 else p.y=1.05 end
+end
+end
+p.o.Position=UDim2.fromScale(sx,p.y)
+if def.spin>0 then
+p.rot=p.rot+p.rv*dt
+p.o.Rotation=p.rot
+end
+if def.twinkle then
+p.o.TextTransparency=math.clamp(p.base+(0.5+0.5*math.sin(t*p.sp*2+p.ph))*0.7,0,1)
+end
+end
+end
+
+local function Start(name)
+Clear()
+cur=name
+local def=FX[name]
+if not def then return end
+local n=aw._low and math.ceil(def.n/2)or def.n
+for i=1,n do
+local o=Nw("TextLabel",{
+Text=def.g,AnchorPoint=Vector2.new(0.5,0.5),Size=UDim2.fromOffset(0,0),AutomaticSize="XY",BackgroundTransparency=1,
+TextTransparency=0.2,Rotation=def.rot or 0,Active=false,ZIndex=1,Parent=layer,
+})
+local p={o=o,rot=math.random()*360}
+Respawn(p,def,false)
+o.TextTransparency=p.base
+table.insert(pool,p)
+end
+layer.Visible=true
+acc=0
+conn=RunService.Heartbeat:Connect(function(dt)
+if aw.Closed or not aw.UIElements.Main.Visible then return end
+acc=acc+dt
+if acc<0.033 then return end
+local d=math.min(acc,0.1)
+acc=0
+Step(d)
+end)
+end
+
+function aw.SetEffect(_,name)
+if type(name)~="string"or not(name=="None"or FX[name])then return end
+if name==cur then return end
+cur=name
+if name=="None"then Clear()else Start(name)end
+if aw._FXSync then aw._FXSync(name)end
+end
+function aw.GetEffect()return cur end
+aw._FXNames=NAMES
+ui.SetEffect=function(_,n)aw:SetEffect(n)end
+aw._cleanups=aw._cleanups or{}
+table.insert(aw._cleanups,function()Clear()layer:Destroy()end)
+local first=av.MovingEffect
+if type(first)=="string"and FX[first]then
+cur="None"
+task.defer(function()aw:SetEffect(first)end)
+end
 end)
 Try("ui settings",function()
 aw.AutoFlag=av.AutoFlag~=false
@@ -24816,13 +26029,15 @@ Muted={"Placeholder","Icon"},
 }
 local kbDD
 local langDD
+local fxDD
 local LG=a.load'i18n'
 local codeByName,nameByCode={},{}
 for _,l in ipairs(LG.List)do
 codeByName[l[2]]=l[1]
 nameByCode[l[1]]=l[2]
 end
-local prefs={Dim=true,Blur=false,ESP=av.ESPPreview==true,KeybindList=av.KeybindList~=false,LowGfx=false,ESPWorld=av.ESPEnabled==true}
+aw._subOff=av.ContainerList==false
+local prefs={Dim=true,Blur=false,ESP=av.ESPPreview==true,KeybindList=av.KeybindList~=false,LowGfx=false,ContainerList=av.ContainerList~=false,ESPWorld=av.ESPEnabled==true}
 local Pref={}
 
 local dim=Nw("Frame",{
@@ -24873,6 +26088,9 @@ elseif k=="ESPWorld"then
 if aw.ESP then aw.ESP:SetEnabled(v)end
 elseif k=="KeybindList"then
 if aw.KeybindList then aw.KeybindList:SetVisible(v)end
+elseif k=="ContainerList"then
+aw._subOff=not v
+for _,s in ipairs(aw._subs or{})do pcall(s.Apply,s.open,true)end
 elseif k=="LowGfx"then
 aw._low=v
 Cr.Low=v
@@ -24937,7 +26155,7 @@ end
 tc={}
 end
 local function ThemeState()
-local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil,KBPos=aw.KeybindList and aw.KeybindList:GetPosition()or nil,ESPEl=aw.ESP and aw.ESP.Elements or nil,Lang=LG.Code()}
+local t={Theme=Th().Name,Prefs={},Keys=aw._KBState and aw._KBState()or nil,KBPos=aw.KeybindList and aw.KeybindList:GetPosition()or nil,ESPEl=aw.ESP and aw.ESP.Elements or nil,Lang=LG.Code(),FX=aw.GetEffect and aw:GetEffect()or"None"}
 for k,v in next,prefs do t.Prefs[k]=v end
 for k,c in next,tc do t[k]=Hex(c)end
 return t
@@ -24955,6 +26173,7 @@ if ok then tc[k]=c end
 end
 end
 ApplyColors()
+if type(t.FX)=="string"and aw.SetEffect then aw:SetEffect(t.FX)end
 if type(t.Prefs)=="table"then
 for k,v in next,t.Prefs do
 if prefs[k]~=nil then Pref.Set(k,v)end
@@ -25164,6 +26383,14 @@ Title=title,Desc=desc,Value=prefs[key],Flag=false,
 Callback=function(v)Pref.Apply(key,v)end,
 }
 end
+fxDD=E:Dropdown{
+Title="Moving effect",Desc="Particles moving behind the UI",Values=aw._FXNames or{"None"},
+Value=aw.GetEffect and aw:GetEffect()or"None",Flag=false,
+Callback=function(v)if aw.SetEffect then aw:SetEffect(v)end end,
+}
+aw._FXSync=function(n)
+if fxDD and fxDD.Select then pcall(function()fxDD:Select(n)end)end
+end
 PT(E,"Dim","Dim background","Darken the game behind the window")
 PT(E,"Blur","Blur background","Blur the game behind the window")
 PT(E,"ESP","ESP Preview","Character preview panel on the left")
@@ -25181,6 +26408,7 @@ Callback=function(v)pcall(function()aw:SetBackgroundTransparency(v)end)end,
 task.wait()
 local I=TB:Tab{Title="Interface",Icon="layout-dashboard"}
 PT(I,"KeybindList","Keybind list","Show active keybind toggles on screen")
+PT(I,"ContainerList","Container list in tabs","Show the containers of a tab under the tab")
 kbDD=I:Dropdown{
 Title="Keybind list position",Values={"Left Middle","Left Top","Left Bottom","Right Middle","Right Top","Right Bottom","Top Center","Bottom Center","Center"},
 Value=av.KeybindListPosition or"Left Middle",Flag=false,
@@ -25933,7 +27161,7 @@ parts.Tint=Tint
 list=Cr.NewRoundFrame(12,"Squircle",{
 Name="List",Position=UDim2.new(0,12,0,84),
 Size=UDim2.new(1,-24,0,0),Visible=false,ZIndex=8,ClipsDescendants=true,Parent=panel,
-ThemeTag={ImageColor3="ElementBackground"},
+ThemeTag={ImageColor3="DropdownBackground",ImageTransparency="DropdownTransparency"},
 },{
 Nw("UIPadding",{PaddingTop=UDim.new(0,6),PaddingBottom=UDim.new(0,6),PaddingLeft=UDim.new(0,6),PaddingRight=UDim.new(0,6)}),
 Nw("UIListLayout",{SortOrder="LayoutOrder",Padding=UDim.new(0,0)}),
@@ -26256,6 +27484,7 @@ local Players=game:GetService"Players"
 local plr=Players.LocalPlayer
 local accent=ui.Themes[(ui.Theme and ui.Theme.Name)or"Liquid Glass"].Primary or Color3.fromHex"#3aa6bd"
 local info=ui.KeyInfo or{}
+local TierName=ui.KeyInfo and tostring(info.Tier or"Premium")or"Member"
 local Gx=a.load'gx'
 
 local base=Cr.NewRoundFrame(12,"Squircle",{
@@ -26305,25 +27534,28 @@ local censor=ui.CensorName==true
 local dc=source=="Discord"and info.Name~=nil
 local n=dc and info.Name or plr.DisplayName
 nameL.Text=censor and ui:CensorText(n)or n
-subL.Text=dc and("Premium"..(info.Lifetime and"  ·  Lifetime"or""))or("@"..(censor and ui:CensorText(plr.Name)or plr.Name))
+subL.Text=dc and(TierName..(info.Lifetime and"  ·  Lifetime"or""))or("@"..(censor and ui:CensorText(plr.Name)or plr.Name))
 avatar.ImageTransparency=censor and 1 or 0
 end
 local imgs={}
 local sheetImg
 local toks={}
-local function Animate(label,alive)
-local sh=info.Sheet
+local function Animate(label,alive,sh,W,H)
+sh=sh or info.Sheet
+W=W or 64
+H=H or 64
 if not sh then return end
-if sheetImg==nil then sheetImg=Gx.Get(sh.Url,aw.Folder)or false end
-if not sheetImg then return end
+local img=sh.Img
+if img==nil then img=Gx.Get(sh.Url,aw.Folder)or false sh.Img=img end
+if not img then return end
 local tok={}
 toks[label]=tok
-label.Image=sheetImg
-label.ImageRectSize=Vector2.new(64,64)
+label.Image=img
+label.ImageRectSize=Vector2.new(W,H)
 task.spawn(function()
 local i=0
 while toks[label]==tok and label.Parent and alive()do
-label.ImageRectOffset=Vector2.new((i%sh.Cols)*64,(i//sh.Cols)*64)
+label.ImageRectOffset=Vector2.new((i%sh.Cols)*W,(i//sh.Cols)*H)
 i=(i+1)%math.max(sh.Frames,1)
 task.wait(sh.Ms/1000)
 end
@@ -26395,7 +27627,7 @@ local pkey=tostring(game.PlaceId)
 local pfile="GaleUI/playtime.json"
 local function Fmt(sec)
 sec=math.max(0,math.floor(sec))
-return string.format("%dh %02dm",sec//3600,sec%3600//60)
+return string.format("%02d:%02d:%02d",sec//3600,sec%3600//60,sec%60)
 end
 pcall(function()
 if isfile and readfile and isfile(pfile)then
@@ -26492,13 +27724,27 @@ if dc and info.Sheet then Animate(avC,function()return cardOpen end)end
 local first=info.Roles and info.Roles[1]
 bannerF.BackgroundColor3=info.Accent or first and first.Color or Color3.fromRGB(70,70,80)
 bannerImg.ImageTransparency=1
-if dc and info.Banner then
+toks[bannerImg]=nil
+bannerImg.ImageRectSize=Vector2.zero
+bannerImg.ImageRectOffset=Vector2.zero
+bannerImg.Image=""
+if av.Debug then
+print("[ GaleUI ] profile banner="..tostring(info.Banner).." bsheet="..tostring(info.BSheet and info.BSheet.Url).." sheet="..tostring(info.Sheet and info.Sheet.Url))
+end
+if dc and(info.BSheet or info.Banner)then
 task.spawn(function()
+if info.BSheet then
+Animate(bannerImg,function()return cardOpen end,info.BSheet,info.BSheet.W,info.BSheet.H)
+end
+if bannerImg.Image==""and info.Banner then
 local img=Gx.Get(info.Banner,aw.Folder)
 if img and bannerImg.Parent then
+bannerImg.ImageRectSize=Vector2.zero
+bannerImg.ImageRectOffset=Vector2.zero
 bannerImg.Image=img
-Tw(bannerImg,0.3,{ImageTransparency=0}):Play()
 end
+end
+if bannerImg.Image~=""then Tw(bannerImg,0.3,{ImageTransparency=0}):Play()end
 end)
 end
 for _,c in ipairs(rolesBox:GetChildren())do
@@ -26507,9 +27753,9 @@ end
 if info.Roles and#info.Roles>0 then
 for i,r in ipairs(info.Roles)do Chip(rolesBox,i,r.Name,r.Color)end
 else
-Chip(rolesBox,1,tostring(info.Tier or"Premium"),nil)
+Chip(rolesBox,1,TierName,nil)
 end
-tierV.Text=tostring(info.Tier or"Premium")
+tierV.Text=TierName
 expV.Text=info.Lifetime and"Never"or info.Expires and os.date("%d %b %Y, %H:%M",info.Expires)or"Unknown"
 timeV.Text=Left()
 ActText()
@@ -26710,6 +27956,8 @@ end
 local function Collapse(on)
 if on==collapsed then return end
 collapsed=on
+aw._sbCollapsed=on
+if aw._onCollapse then pcall(aw._onCollapse,on)end
 local p=Pill()
 if on then
 for _,r in ipairs{sc,p}do
@@ -27226,13 +28474,15 @@ running=true
 task.spawn(function()
 while running and root.Parent do
 Update()
-task.wait(0.5)
+task.wait(1)
 end
 end)
 task.spawn(function()
 while running and root.Parent do
+if not expanded then
 for _,b in ipairs(bars)do
 Tw(b,0.22,{Size=UDim2.fromOffset(2,math.random(4,14))}):Play()
+end
 end
 task.wait(0.26)
 end
