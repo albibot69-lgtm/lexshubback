@@ -1,6 +1,6 @@
 local games = {
-    [16732694052] = "https://raw.githubusercontent.com/",
-    [131716211654599] = "https://raw.githubusercontent.com/albibot69-lgtm/",,
+    [16732694052] = "https://raw.githubusercontent.com/lexshubnew/game/refs/heads/main/fisch.lua",
+    [131716211654599] = "https://raw.githubusercontent.com/lexshubnew/game/refs/heads/main/fisch.lua",,
 }
 
 local currentID = game.PlaceId
